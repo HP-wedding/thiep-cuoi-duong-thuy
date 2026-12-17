@@ -63,7 +63,7 @@ export async function onRequest(context) {
     ? `Trân trọng kính mời ${rawGuest} tới dự lễ cưới ${coupleLabel} • ${dateLabel}`
     : `Trân trọng kính mời bạn tới dự lễ cưới ${coupleLabel} • ${dateLabel}`;
 
-  const previewImgUrl = `${url.origin}/anh-bia.JPG`;
+  const previewImgUrl = `${url.origin}/anh-bia.jpg`;
 
   let html = await response.text();
   const safeTitleHtml = escapeHtml(titleText);
