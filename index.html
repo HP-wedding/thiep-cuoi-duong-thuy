@@ -4,21 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Save The Date - Văn Dưỡng & Thu Thuỷ</title>
-
-  <meta property="og:site_name" content="Thiệp Cưới Văn Dưỡng & Thu Thuỷ">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://hp-wedding.github.io/thiep-cuoi-duong-thuy/">
-  <meta property="og:title" content="Save The Date - Văn Dưỡng & Thu Thuỷ">
-  <meta property="og:description" content="Trân trọng kính mời bạn tới dự lễ thành hôn ngày 16–17/01/2027.">
-  <meta property="og:image" content="https://hp-wedding.github.io/thiep-cuoi-duong-thuy/anh-bia-v2.jpg">
-  <meta property="og:image:secure_url" content="https://hp-wedding.github.io/thiep-cuoi-duong-thuy/anh-bia-v2.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ảnh cưới Văn Dưỡng & Thu Thuỷ">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -1381,7 +1366,7 @@
     document.body.classList.add('guest-view');
   }
 
-  const scriptURL = 'https://script.google.com/macros/s/AKfycbywKI7Pc-IikqD0EtkLxDug93gAlPpBw69q-WrhsDh13b6jxIO-xRSVQUfKWufTrJh9/exec';
+  const scriptURL = 'https://script.google.com/macros/s/AKfycbwqirYQ8NnySFK8FIKSFhMc7Ohq2sUaUAgLBqZYPAjQloGdXXkWJEBlloB1uMKp7WdW/exec';
   const CONFIG_STORAGE_KEY = 'wedding_duong_thuy_2027_config_v1';
   const tiktokLayer = document.getElementById('tiktokCommentLayer');
 
@@ -1583,6 +1568,14 @@
       showMusicToast('Chưa gắn link Apps Script');
       return;
     }
+
+    // PIN is requested at save time and is never stored in the public HTML.
+    const adminPin = window.prompt('Nhập mã PIN quản trị để lưu thay đổi thiệp:');
+    if (adminPin === null || !adminPin.trim()) {
+      showMusicToast('Đã hủy thao tác lưu');
+      return;
+    }
+
     if (editing) toggleEditMode();
     rebuildCalendarGrid();
 
@@ -1617,10 +1610,11 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           type: 'config',
+          pin: adminPin.trim(),
           payload: payload
         })
       });
-      showMusicToast('✓ Đã lưu trực tiếp! Link web tự cập nhật');
+      showMusicToast('✓ Đã gửi yêu cầu lưu. Hãy kiểm tra link khách mời để xác nhận cập nhật.');
       setTimeout(() => syncWishesFromServer(false), 900);
     } catch (_) {
       showMusicToast('⚠️ Lỗi mạng khi lưu lên web');
