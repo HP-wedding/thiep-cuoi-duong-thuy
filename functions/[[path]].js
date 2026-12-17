@@ -1,6 +1,4 @@
-const STATIC_EXT_RE = /\.(css|js|mjs|json|png|jpg|jpeg|webp|gif|svg|ico|mp3|m4a|wav|ogg|woff2?|ttf|map|txt|xml)$/i;
-
-function escapeHtml(str) {
+function escapeHtml(str = "") {
   return String(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -9,88 +7,124 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function escapeAttr(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function upsertMetaProperty(html, prop, content) {
-  const safeContent = escapeAttr(content);
-  const tagRe = new RegExp(`<meta\\s+[^>]*property=["']${prop}["'][^>]*\\/?>`, "i");
-  const newTag = `<meta property="${prop}" content="${safeContent}">`;
-  if (tagRe.test(html)) {
-    return html.replace(tagRe, newTag);
-  }
-  return html.replace(/<\/head>/i, `  ${newTag}\n</head>`);
-}
-
-function upsertMetaName(html, name, content) {
-  const safeContent = escapeAttr(content);
-  const tagRe = new RegExp(`<meta\\s+[^>]*name=["']${name}["'][^>]*\\/?>`, "i");
-  const newTag = `<meta name="${name}" content="${safeContent}">`;
-  if (tagRe.test(html)) {
-    return html.replace(tagRe, newTag);
-  }
-  return html.replace(/<\/head>/i, `  ${newTag}\n</head>`);
+function setOrCreateMeta(element, content) {
+  element.setAttribute("content", content);
 }
 
 export async function onRequest(context) {
   const { request, next } = context;
   const url = new URL(request.url);
 
-  if (STATIC_EXT_RE.test(url.pathname)) {
+  // Cho qua các file ảnh và tài nguyên tĩnh để trả đúng file gốc (như /anh-bia.jpg)
+  if (/\.(jpg|jpeg|png|webp|gif|svg|ico|css|js|json|woff2?|mp4|mp3)$/i.test(url.pathname)) {
     return next();
   }
 
+  // Lấy response gốc từ assets (thường là index.html)
   const response = await next();
   const contentType = response.headers.get("content-type") || "";
+
+  // Chỉ xử lý nếu là trang HTML
   if (!contentType.includes("text/html")) {
     return response;
   }
 
-  const rawGuest = (url.searchParams.get("name") || url.searchParams.get("Ten") || "").trim();
-  const coupleLabel = "Văn Dưỡng & Thu Thuỷ";
-  const dateLabel = "16–17.01.2027";
+  // Hỗ trợ cả ?name= và ?Ten=
+  const rawName = (url.searchParams.get("name") || url.searchParams.get("Ten") || "").trim();
+  const guestLabel = rawName ? ` ${rawName}` : "";
 
-  const titleText = rawGuest
-    ? `Thiệp Mời ${rawGuest} • ${coupleLabel}`
-    : `Save The Date • ${coupleLabel} (${dateLabel})`;
+  const titleText = rawName
+    ? `Thiệp Mời${guestLabel} • Nguyễn Dưỡng & Thu Thủy (16–17.01.2027)`
+    : `Save The Date • Nguyễn Dưỡng & Thu Thủy (16–17.01.2027)`;
 
-  const descText = rawGuest
-    ? `Trân trọng kính mời ${rawGuest} tới dự lễ cưới ${coupleLabel} • ${dateLabel}`
-    : `Trân trọng kính mời bạn tới dự lễ cưới ${coupleLabel} • ${dateLabel}`;
+  const descriptionText = rawName
+    ? `Trân trọng kính mời${guestLabel} tới dự lễ cưới Nguyễn Dưỡng & Thu Thủy • 16–17.01.2027`
+    : `Trân trọng kính mời tới dự lễ cưới Nguyễn Dưỡng & Thu Thủy • 16–17.01.2027`;
 
+  // Khớp đúng tên file ảnh trên repo: anh-bia.jpg
   const previewImgUrl = `${url.origin}/anh-bia.jpg`;
+  const canonicalUrl = url.toString();
 
-  let html = await response.text();
-  const safeTitleHtml = escapeHtml(titleText);
+  const safeTitle = escapeHtml(titleText);
+  const safeDesc = escapeHtml(descriptionText);
+  const safeImg = escapeHtml(previewImgUrl);
+  const safeUrl = escapeHtml(canonicalUrl);
 
-  if (/<title>[\s\S]*?<\/title>/i.test(html)) {
-    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitleHtml}</title>`);
-  } else {
-    html = html.replace(/<\/head>/i, `  <title>${safeTitleHtml}</title>\n</head>`);
-  }
+  let hasTitle = false;
+  let hasOgTitle = false;
+  let hasOgDesc = false;
+  let hasOgImage = false;
+  let hasOgUrl = false;
+  let hasTwTitle = false;
+  let hasTwDesc = false;
+  let hasTwImage = false;
 
-  html = upsertMetaProperty(html, "og:type", "website");
-  html = upsertMetaProperty(html, "og:url", url.toString());
-  html = upsertMetaProperty(html, "og:title", titleText);
-  html = upsertMetaProperty(html, "og:description", descText);
-  html = upsertMetaProperty(html, "og:image", previewImgUrl);
-  html = upsertMetaName(html, "twitter:card", "summary_large_image");
-  html = upsertMetaName(html, "twitter:title", titleText);
-  html = upsertMetaName(html, "twitter:description", descText);
-  html = upsertMetaName(html, "twitter:image", previewImgUrl);
+  const rewriter = new HTMLRewriter()
+    .on("title", {
+      element(el) {
+        hasTitle = true;
+        el.setInnerContent(titleText);
+      },
+    })
+    .on('meta[property="og:title"]', {
+      element(el) {
+        hasOgTitle = true;
+        setOrCreateMeta(el, titleText);
+      },
+    })
+    .on('meta[property="og:description"]', {
+      element(el) {
+        hasOgDesc = true;
+        setOrCreateMeta(el, descriptionText);
+      },
+    })
+    .on('meta[property="og:image"]', {
+      element(el) {
+        hasOgImage = true;
+        setOrCreateMeta(el, previewImgUrl);
+      },
+    })
+    .on('meta[property="og:url"]', {
+      element(el) {
+        hasOgUrl = true;
+        setOrCreateMeta(el, canonicalUrl);
+      },
+    })
+    .on('meta[name="twitter:title"]', {
+      element(el) {
+        hasTwTitle = true;
+        setOrCreateMeta(el, titleText);
+      },
+    })
+    .on('meta[name="twitter:description"]', {
+      element(el) {
+        hasTwDesc = true;
+        setOrCreateMeta(el, descriptionText);
+      },
+    })
+    .on('meta[name="twitter:image"]', {
+      element(el) {
+        hasTwImage = true;
+        setOrCreateMeta(el, previewImgUrl);
+      },
+    })
+    .on("head", {
+      element(el) {
+        const extraTags = [];
+        if (!hasTitle) extraTags.push(`<title>${safeTitle}</title>`);
+        if (!hasOgUrl) extraTags.push(`<meta property="og:url" content="${safeUrl}">`);
+        if (!hasOgTitle) extraTags.push(`<meta property="og:title" content="${safeTitle}">`);
+        if (!hasOgDesc) extraTags.push(`<meta property="og:description" content="${safeDesc}">`);
+        if (!hasOgImage) extraTags.push(`<meta property="og:image" content="${safeImg}">`);
+        if (!hasTwTitle) extraTags.push(`<meta name="twitter:title" content="${safeTitle}">`);
+        if (!hasTwDesc) extraTags.push(`<meta name="twitter:description" content="${safeDesc}">`);
+        if (!hasTwImage) extraTags.push(`<meta name="twitter:image" content="${safeImg}">`);
 
-  const headers = new Headers(response.headers);
-  headers.delete("content-length");
-  headers.set("cache-control", "no-store, no-cache, must-revalidate");
+        if (extraTags.length > 0) {
+          el.append(`\n${extraTags.join("\n")}\n`, { html: true });
+        }
+      },
+    });
 
-  return new Response(html, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+  return rewriter.transform(response);
 }
