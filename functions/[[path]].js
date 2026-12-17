@@ -7,124 +7,135 @@ function escapeHtml(str = "") {
     .replace(/'/g, "&#39;");
 }
 
-function setOrCreateMeta(element, content) {
-  element.setAttribute("content", content);
+class HeadMetaUpdater {
+  constructor(ogData) {
+    this.ogData = ogData;
+    this.seenProperties = new Set();
+  }
+
+  element(element) {
+    const prop = element.getAttribute("property");
+    const nameAttr = element.getAttribute("name");
+    const key = prop ? `prop:${prop}` : (nameAttr ? `name:${nameAttr}` : "");
+
+    if (key && this.ogData.map.has(key)) {
+      element.setAttribute("content", this.ogData.map.get(key));
+      this.seenProperties.add(key);
+    }
+  }
+}
+
+class HeadMetaAppender {
+  constructor(ogData) {
+    this.ogData = ogData;
+  }
+
+  element(element) {
+    const { title, description, imageUrl, pageUrl, siteName } = this.ogData;
+    const missingTags = [];
+
+    const requiredProps = [
+      ["og:type", "website"],
+      ["og:locale", "vi_VN"],
+      ["og:site_name", siteName],
+      ["og:url", pageUrl],
+      ["og:title", title],
+      ["og:description", description],
+      ["og:image", imageUrl],
+      ["og:image:secure_url", imageUrl],
+      ["og:image:type", "image/jpeg"],
+      ["og:image:width", "1200"],
+      ["og:image:height", "630"]
+    ];
+
+    for (const [propName, val] of requiredProps) {
+      if (!this.ogData.seen.has(`prop:${propName}`)) {
+        missingTags.push(`<meta property="${propName}" content="${escapeHtml(val)}">`);
+      }
+    }
+
+    const requiredNames = [
+      ["twitter:card", "summary_large_image"],
+      ["twitter:title", title],
+      ["twitter:description", description],
+      ["twitter:image", imageUrl]
+    ];
+
+    for (const [metaName, val] of requiredNames) {
+      if (!this.ogData.seen.has(`name:${metaName}`)) {
+        missingTags.push(`<meta name="${metaName}" content="${escapeHtml(val)}">`);
+      }
+    }
+
+    if (missingTags.length > 0) {
+      element.append(`\n  ${missingTags.join("\n  ")}\n`, { html: true });
+    }
+  }
 }
 
 export async function onRequest(context) {
   const { request, next } = context;
   const url = new URL(request.url);
-
-  // Cho qua các file ảnh và tài nguyên tĩnh để trả đúng file gốc (như /anh-bia.jpg)
-  if (/\.(jpg|jpeg|png|webp|gif|svg|ico|css|js|json|woff2?|mp4|mp3)$/i.test(url.pathname)) {
-    return next();
-  }
-
-  // Lấy response gốc từ assets (thường là index.html)
   const response = await next();
-  const contentType = response.headers.get("content-type") || "";
 
-  // Chỉ xử lý nếu là trang HTML
+  const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) {
     return response;
   }
 
-  // Hỗ trợ cả ?name= và ?Ten=
-  const rawName = (url.searchParams.get("name") || url.searchParams.get("Ten") || "").trim();
-  const guestLabel = rawName ? ` ${rawName}` : "";
+  const rawGuest = (url.searchParams.get("name") || url.searchParams.get("Ten") || "").trim();
+  const siteName = "Save The Date — Văn Dưỡng & Thu Thuỷ";
+  const title = rawGuest
+    ? `Thiệp Mời ${rawGuest} — Văn Dưỡng & Thu Thuỷ`
+    : siteName;
+  const description = rawGuest
+    ? `Trân trọng kính mời ${rawGuest} tới chung vui cùng Văn Dưỡng & Thu Thuỷ (16–17.01.2027).`
+    : "Trân trọng kính mời bạn tới chung vui cùng Văn Dưỡng & Thu Thuỷ (16–17.01.2027).";
+  const imageUrl = `${url.origin}/anh-bia.jpg`;
+  const pageUrl = url.toString();
 
-  const titleText = rawName
-    ? `Thiệp Mời${guestLabel} • Nguyễn Dưỡng & Thu Thủy (16–17.01.2027)`
-    : `Save The Date • Nguyễn Dưỡng & Thu Thủy (16–17.01.2027)`;
+  const map = new Map([
+    ["prop:og:type", "website"],
+    ["prop:og:locale", "vi_VN"],
+    ["prop:og:site_name", siteName],
+    ["prop:og:url", pageUrl],
+    ["prop:og:title", title],
+    ["prop:og:description", description],
+    ["prop:og:image", imageUrl],
+    ["prop:og:image:secure_url", imageUrl],
+    ["prop:og:image:type", "image/jpeg"],
+    ["prop:og:image:width", "1200"],
+    ["prop:og:image:height", "630"],
+    ["name:twitter:card", "summary_large_image"],
+    ["name:twitter:title", title],
+    ["name:twitter:description", description],
+    ["name:twitter:image", imageUrl]
+  ]);
 
-  const descriptionText = rawName
-    ? `Trân trọng kính mời${guestLabel} tới dự lễ cưới Nguyễn Dưỡng & Thu Thủy • 16–17.01.2027`
-    : `Trân trọng kính mời tới dự lễ cưới Nguyễn Dưỡng & Thu Thủy • 16–17.01.2027`;
+  const seen = new Set();
+  const ogData = { title, description, imageUrl, pageUrl, siteName, map, seen };
+  const updater = new HeadMetaUpdater(ogData);
+  const appender = new HeadMetaAppender(ogData);
 
-  // Khớp đúng tên file ảnh trên repo: anh-bia.jpg
-  const previewImgUrl = `${url.origin}/anh-bia.jpg`;
-  const canonicalUrl = url.toString();
-
-  const safeTitle = escapeHtml(titleText);
-  const safeDesc = escapeHtml(descriptionText);
-  const safeImg = escapeHtml(previewImgUrl);
-  const safeUrl = escapeHtml(canonicalUrl);
-
-  let hasTitle = false;
-  let hasOgTitle = false;
-  let hasOgDesc = false;
-  let hasOgImage = false;
-  let hasOgUrl = false;
-  let hasTwTitle = false;
-  let hasTwDesc = false;
-  let hasTwImage = false;
-
-  const rewriter = new HTMLRewriter()
-    .on("title", {
+  const rewritten = new HTMLRewriter()
+    .on("head meta", {
       element(el) {
-        hasTitle = true;
-        el.setInnerContent(titleText);
-      },
-    })
-    .on('meta[property="og:title"]', {
-      element(el) {
-        hasOgTitle = true;
-        setOrCreateMeta(el, titleText);
-      },
-    })
-    .on('meta[property="og:description"]', {
-      element(el) {
-        hasOgDesc = true;
-        setOrCreateMeta(el, descriptionText);
-      },
-    })
-    .on('meta[property="og:image"]', {
-      element(el) {
-        hasOgImage = true;
-        setOrCreateMeta(el, previewImgUrl);
-      },
-    })
-    .on('meta[property="og:url"]', {
-      element(el) {
-        hasOgUrl = true;
-        setOrCreateMeta(el, canonicalUrl);
-      },
-    })
-    .on('meta[name="twitter:title"]', {
-      element(el) {
-        hasTwTitle = true;
-        setOrCreateMeta(el, titleText);
-      },
-    })
-    .on('meta[name="twitter:description"]', {
-      element(el) {
-        hasTwDesc = true;
-        setOrCreateMeta(el, descriptionText);
-      },
-    })
-    .on('meta[name="twitter:image"]', {
-      element(el) {
-        hasTwImage = true;
-        setOrCreateMeta(el, previewImgUrl);
-      },
-    })
-    .on("head", {
-      element(el) {
-        const extraTags = [];
-        if (!hasTitle) extraTags.push(`<title>${safeTitle}</title>`);
-        if (!hasOgUrl) extraTags.push(`<meta property="og:url" content="${safeUrl}">`);
-        if (!hasOgTitle) extraTags.push(`<meta property="og:title" content="${safeTitle}">`);
-        if (!hasOgDesc) extraTags.push(`<meta property="og:description" content="${safeDesc}">`);
-        if (!hasOgImage) extraTags.push(`<meta property="og:image" content="${safeImg}">`);
-        if (!hasTwTitle) extraTags.push(`<meta name="twitter:title" content="${safeTitle}">`);
-        if (!hasTwDesc) extraTags.push(`<meta name="twitter:description" content="${safeDesc}">`);
-        if (!hasTwImage) extraTags.push(`<meta name="twitter:image" content="${safeImg}">`);
-
-        if (extraTags.length > 0) {
-          el.append(`\n${extraTags.join("\n")}\n`, { html: true });
+        const prop = el.getAttribute("property");
+        const nameAttr = el.getAttribute("name");
+        const key = prop ? `prop:${prop}` : (nameAttr ? `name:${nameAttr}` : "");
+        if (key && map.has(key)) {
+          el.setAttribute("content", map.get(key));
+          seen.add(key);
         }
-      },
-    });
+        updater.element(el);
+      }
+    })
+    .on("head", appender)
+    .transform(response);
 
-  return rewriter.transform(response);
+  return new Response(rewritten.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: new Headers(response.headers)
+  });
 }
