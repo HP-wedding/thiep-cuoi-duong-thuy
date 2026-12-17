@@ -1413,6 +1413,50 @@
     renderRsvpChartAndList([]);
     showMusicToast('Đã làm sạch danh sách hiển thị');
   }
+  
+async function clearAllWishesPermanently() {
+  if (isGuestLink) return;
+
+  const confirmDelete = window.confirm(
+    'CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ lời chúc và xác nhận tham dự trong Google Sheets không? Dữ liệu đã xóa không thể khôi phục.'
+  );
+
+  if (!confirmDelete) return;
+
+  const pin = window.prompt('Nhập mã PIN quản trị để xác nhận xóa:');
+
+  if (pin === null || !pin.trim()) return;
+
+  try {
+    await fetch(scriptURL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        type: 'clearWishes',
+        pin: pin.trim()
+      })
+    });
+
+    sheetWishes = [];
+    lastSeenSignature = '';
+    wishQueueIndex = 0;
+
+    if (tiktokLayer) tiktokLayer.innerHTML = '';
+
+    renderRsvpChartAndList([]);
+
+    showMusicToast('Đã gửi yêu cầu xóa. Hãy kiểm tra Google Sheets để xác nhận.');
+
+    setTimeout(() => syncWishesFromServer(false), 2000);
+
+  } catch (error) {
+    showMusicToast('Lỗi kết nối, chưa gửi được yêu cầu xóa.');
+  }
+}
+
 
   function collectLiveConfigPayload() {
     const texts = {};
