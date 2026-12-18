@@ -1356,6 +1356,11 @@
 <div class="editor-bar" id="editorBar">
   <div class="edit-only-tools" id="editOnlyTools">
   <button type="button" class="ed-btn" style="background: #9f1239; border: 1px solid rgba(255,255,255,0.4);" onclick="toggleIntroCurtain()">🚪 Hiện Lại Bìa Thiệp</button>
+  <div class="font-size-tools" id="fontSizeTools" style="display:flex;align-items:center;gap:6px;padding:7px 9px;background:#fff9fb;border:1px solid #e8cbd3;border-radius:12px;color:#8b151b;font-size:11px;">
+    <label for="fontSizeRange" style="white-space:nowrap;font-weight:700;">Cỡ chữ</label>
+    <input id="fontSizeRange" type="range" min="8" max="72" step="1" value="16" style="width:105px;cursor:pointer;">
+    <span id="fontSizeValue" style="min-width:34px;text-align:right;font-weight:700;">16px</span>
+  </div>
   <button type="button" class="ed-btn ed-date" onclick="openDatePickerModal()">📅 Chọn Ngày / Tháng / Năm</button>
   <button type="button" class="ed-btn ed-music" onclick="openMusicModal()">🎵 Đổi Nhạc Nền</button>
   <button type="button" class="ed-btn ed-sub" onclick="openMotionModal()">✨ Hiệu Ứng Chuyển Động</button>
@@ -1374,6 +1379,7 @@
   const guestParam = params.get('name');
   const isGuestLink = Boolean(guestParam && guestParam.trim() !== '');
   let editing = false;
+  let selectedTextElement = null;
 
   if (isGuestLink) {
     document.body.classList.add('guest-view');
@@ -1478,6 +1484,13 @@ async function clearAllWishesPermanently() {
       texts[key] = el.innerHTML;
     });
 
+    const fontSizes = {};
+    document.querySelectorAll('[data-cfg-id]').forEach(el => {
+      const key = el.getAttribute('data-cfg-id');
+      const size = el.style.fontSize;
+      if (key && size) fontSizes[key] = size;
+    });
+
     const images = {};
 document.querySelectorAll('[data-cfg-img]').forEach(img => {
   const key = img.getAttribute('data-cfg-img');
@@ -1517,6 +1530,7 @@ const albumImages = Array.from(
     return {
       updatedAt: Date.now(),
       texts,
+      fontSizes,
       images,
       albumImages,
       maps,
@@ -1542,6 +1556,15 @@ const albumImages = Array.from(
         const el = document.querySelector(`[data-cfg-id="${key}"]`);
         if (el && document.activeElement !== el) {
           el.innerHTML = htmlVal;
+        }
+      });
+    }
+
+    if (cfg.fontSizes && typeof cfg.fontSizes === 'object') {
+      Object.entries(cfg.fontSizes).forEach(([key, size]) => {
+        const el = document.querySelector(`[data-cfg-id="${key}"]`);
+        if (el && typeof size === 'string' && /^\d+(\.\d+)?(px|rem|em|%)$/.test(size)) {
+          el.style.fontSize = size;
         }
       });
     }
@@ -2714,6 +2737,35 @@ const albumImages = Array.from(
     });
   }
 
+  function selectTextForFontSize(el) {
+    if (!editing || !el || el.matches('img, input, textarea, button, select')) return;
+    selectedTextElement = el.closest('[data-edit]') || el;
+    const range = document.getElementById('fontSizeRange');
+    const value = document.getElementById('fontSizeValue');
+    const current = parseFloat(getComputedStyle(selectedTextElement).fontSize) || 16;
+    if (range) range.value = String(Math.min(72, Math.max(8, Math.round(current))));
+    if (value) value.textContent = `${range ? range.value : Math.round(current)}px`;
+  }
+
+  document.addEventListener('click', function(e) {
+    if (!editing) return;
+    const el = e.target.closest('[data-edit]');
+    if (el && !el.matches('img')) selectTextForFontSize(el);
+  }, true);
+
+  const fontSizeRange = document.getElementById('fontSizeRange');
+  if (fontSizeRange) {
+    fontSizeRange.addEventListener('input', function() {
+      if (!editing || !selectedTextElement) {
+        showMusicToast('Hãy bật sửa và chạm vào đoạn chữ cần đổi cỡ');
+        return;
+      }
+      selectedTextElement.style.fontSize = `${this.value}px`;
+      const value = document.getElementById('fontSizeValue');
+      if (value) value.textContent = `${this.value}px`;
+    });
+  }
+
   function toggleEditMode() {
     if (isGuestLink) return;
     editing = !editing;
@@ -2723,6 +2775,7 @@ const albumImages = Array.from(
     btn.innerText = editing ? '✅ Đang Sửa (Chạm chữ/ảnh)' : '✏️ Bật Sửa Trực Tiếp';
     document.querySelectorAll('[data-edit]').forEach(el => { el.contentEditable = editing; });
     if (!editing) {
+      selectedTextElement = null;
       const block = document.querySelector('.after-hero-block');
       const curY = parseInt(block?.getAttribute('data-year'), 10) || 2027;
       const curM = parseInt(block?.getAttribute('data-month'), 10) || 1;
