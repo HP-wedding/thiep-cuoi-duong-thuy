@@ -1644,7 +1644,17 @@ async function clearAllWishesPermanently() {
     const payload = collectLiveConfigPayload();
     const rawStr = JSON.stringify(payload);
 
-    if (rawStr.length > 9500000) {
+    // Tạo bản HTML hoàn chỉnh, chứa trực tiếp ảnh và nội dung vừa chỉnh sửa.
+    const html = buildCleanHTML();
+
+    // Không gửi dữ liệu ảnh/audio Base64 lặp lại vào Google Sheets.
+    // Các ảnh và audio mới đã được nhúng trực tiếp trong HTML gửi GitHub.
+    const sheetPayload = { ...payload };
+    delete sheetPayload.images;
+    delete sheetPayload.albumImages;
+    delete sheetPayload.audioSrc;
+
+    if (rawStr.length + html.length > 9500000) {
       if (saveBtn) {
         saveBtn.disabled = false;
         saveBtn.innerText = oldLabel;
@@ -1666,10 +1676,11 @@ async function clearAllWishesPermanently() {
         body: JSON.stringify({
           type: 'config',
           pin: adminPin.trim(),
-          payload: payload
+          payload: sheetPayload,
+          html: html
         })
       });
-      showMusicToast('✓ Đã gửi yêu cầu lưu. Hãy kiểm tra link khách mời để xác nhận cập nhật.');
+      showMusicToast('✓ Đã gửi yêu cầu cập nhật HTML lên GitHub. Đợi GitHub Pages triển khai rồi kiểm tra lại thiệp.');
       setTimeout(() => syncWishesFromServer(false), 900);
     } catch (_) {
       showMusicToast('⚠️ Lỗi mạng khi lưu lên web');
@@ -2388,8 +2399,7 @@ async function clearAllWishesPermanently() {
 
   albumTrack.addEventListener('scroll', updateSquarePerspective, { passive: true });
  document.addEventListener('DOMContentLoaded', () => {
-  // Áp dụng cấu hình đã lưu ngay khi HTML được tải
-  loadCachedConfigFromStorage();
+  // Không nạp cấu hình cũ từ localStorage: HTML trên GitHub là nguồn dữ liệu chính.
 
   petalsEnabled = (document.body.getAttribute('data-petals') || 'on') !== 'off';
 
@@ -2725,10 +2735,7 @@ async function clearAllWishesPermanently() {
     this.value = '';
   });
 
-  function downloadCleanHTML() {
-    if (isGuestLink) return;
-    if (editing) toggleEditMode();
-    rebuildCalendarGrid();
+  function buildCleanHTML() {
     closeMusicModal();
     closeMotionModal();
     closeDatePickerModal();
@@ -2748,7 +2755,14 @@ async function clearAllWishesPermanently() {
     const panel = clone.querySelector('#bankPanel');
     if (panel) panel.classList.remove('open');
 
-    const content = '<!DOCTYPE html>\n' + clone.outerHTML;
+    return '<!DOCTYPE html>\n' + clone.outerHTML;
+  }
+
+  function downloadCleanHTML() {
+    if (isGuestLink) return;
+    if (editing) toggleEditMode();
+    rebuildCalendarGrid();
+    const content = buildCleanHTML();
     const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
