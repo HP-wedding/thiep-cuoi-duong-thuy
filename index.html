@@ -941,7 +941,7 @@
     }
     .float-btn.is-muted { opacity: 0.55; background: var(--pink-soft); }
 
-    .editor-bar { position: fixed; bottom: 112px; left: 18px; display: flex; flex-direction: column; gap: 7px; z-index: 100; }
+    .editor-bar { position: fixed; bottom: 112px; left: 18px; display: flex; flex-direction: column; gap: 7px; z-index: 10000; }
     body.guest-view .editor-bar,
     body.guest-view #linkModal,
     body.guest-view #musicModal,
@@ -1353,12 +1353,13 @@
 
 <div class="editor-bar" id="editorBar">
   <div class="edit-only-tools" id="editOnlyTools">
-    <button type="button" class="ed-btn ed-date" onclick="openDatePickerModal()">📅 Chọn Ngày / Tháng / Năm</button>
-    <button type="button" class="ed-btn ed-music" onclick="openMusicModal()">🎵 Đổi Nhạc Nền</button>
-    <button type="button" class="ed-btn ed-sub" onclick="openMotionModal()">✨ Hiệu Ứng Chuyển Động</button>
-    <button type="button" class="ed-btn ed-clear" onclick="clearLocalWishesOnly()">🗑️ Xoá Bộ Nhớ Tạm</button>
-    <button type="button" class="ed-btn ed-download" onclick="downloadCleanHTML()">📥 Tải File Dự Phòng</button>
-  </div>
+  <button type="button" class="ed-btn" style="background: #9f1239; border: 1px solid rgba(255,255,255,0.4);" onclick="toggleIntroCurtain()">🚪 Hiện Lại Bìa Thiệp</button>
+  <button type="button" class="ed-btn ed-date" onclick="openDatePickerModal()">📅 Chọn Ngày / Tháng / Năm</button>
+  <button type="button" class="ed-btn ed-music" onclick="openMusicModal()">🎵 Đổi Nhạc Nền</button>
+  <button type="button" class="ed-btn ed-sub" onclick="openMotionModal()">✨ Hiệu Ứng Chuyển Động</button>
+  <button type="button" class="ed-btn ed-clear" onclick="clearLocalWishesOnly()">🗑️ Xoá Bộ Nhớ Tạm</button>
+  <button type="button" class="ed-btn ed-download" onclick="downloadCleanHTML()">📥 Tải File Dự Phòng</button>
+</div>
   <button type="button" class="ed-btn ed-rsvp" onclick="openRsvpListModal()">📊 Biểu Đồ Tham Dự</button>
   <button type="button" class="ed-btn ed-links" onclick="openLinkModal()">🔗 Tạo Link Hàng Loạt</button>
   <button type="button" class="ed-btn ed-toggle" id="toggleEditBtn" onclick="toggleEditMode()">✏️ Bật Sửa Trực Tiếp</button>
@@ -2350,6 +2351,11 @@ async function clearAllWishesPermanently() {
       music.play().then(updateMusicToggleUI).catch(updateMusicToggleUI);
     }
     syncWishesFromServer(false);
+  }
+  function toggleIntroCurtain() {
+    const curtain = document.getElementById('introCurtain');
+    if (!curtain) return;
+    curtain.classList.toggle('open-curtain');
   }
 
   const albumTrack = document.getElementById('perspectiveAlbumTrack');
