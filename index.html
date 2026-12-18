@@ -1020,7 +1020,7 @@
     <div class="couple-script-title motion-text" style="--delay: 140ms;" data-edit data-cfg-id="hero_couple">Văn Dưỡng &amp; Thu Thuỷ</div>
 
     <div class="main-photo-wrap motion-photo" style="--delay: 220ms;">
-      <img class="editable-img" data-cfg-img="hero_main_img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800" alt="Ảnh cô dâu chú rể">
+      <img class="editable-img" data-cfg-img="hero_main_img" alt="Ảnh cô dâu chú rể">
       <span class="corner-heart">♥</span>
     </div>
   </div>
@@ -1048,7 +1048,7 @@
 
     <div class="family-row">
       <div class="portrait-frame motion-photo" style="--delay: 140ms;">
-        <img class="editable-img" data-cfg-img="groom_portrait" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500" alt="Ảnh chú rể">
+        <img class="editable-img" data-cfg-img="groom_portrait" alt="Ảnh chú rể">
       </div>
       <div class="fam-info-col motion-text" style="--delay: 220ms;">
         <div>
@@ -1076,7 +1076,7 @@
         </div>
       </div>
       <div class="portrait-frame motion-photo" style="--delay: 140ms;">
-        <img class="editable-img" data-cfg-img="bride_portrait" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=500" alt="Ảnh cô dâu">
+        <img class="editable-img" data-cfg-img="bride_portrait" alt="Ảnh cô dâu">
       </div>
     </div>
   </div>
@@ -1089,14 +1089,14 @@
 
     <div class="trio-photos">
       <div class="trio-item motion-photo" style="--delay: 100ms;">
-        <img class="editable-img" data-cfg-img="trio_img_1" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=500" alt="Ảnh đôi 1">
+        <img class="editable-img" data-cfg-img="trio_img_1" alt="Ảnh đôi 1">
       </div>
       <div class="trio-item motion-photo" style="--delay: 180ms;">
-        <img class="editable-img" data-cfg-img="trio_img_2" src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=500" alt="Ảnh đôi 2">
+        <img class="editable-img" data-cfg-img="trio_img_2" alt="Ảnh đôi 2">
         <span class="mini-heart">♥</span>
       </div>
       <div class="trio-item motion-photo" style="--delay: 260ms;">
-        <img class="editable-img" data-cfg-img="trio_img_3" src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500" alt="Ảnh đôi 3">
+        <img class="editable-img" data-cfg-img="trio_img_3" alt="Ảnh đôi 3">
       </div>
     </div>
 
@@ -1206,7 +1206,7 @@
 
   <!-- 6. TRANG CUỐI CẢM ƠN -->
   <div class="thankyou-section reveal-on-scroll">
-    <img class="editable-img thankyou-bg-img" data-cfg-img="thankyou_bg" src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=900" alt="Ảnh nền trang cảm ơn">
+    <img class="editable-img thankyou-bg-img" data-cfg-img="thankyou_bg" alt="Ảnh nền trang cảm ơn">
     <div class="thankyou-scrim"></div>
     <div class="thankyou-content">
       <div class="thankyou-script motion-text" style="--delay: 80ms;" data-edit data-cfg-id="ty_script">Thank You!</div>
@@ -1485,14 +1485,18 @@ async function clearAllWishesPermanently() {
     });
 
     const images = {};
-    document.querySelectorAll('[data-cfg-img]').forEach(img => {
-      const key = img.getAttribute('data-cfg-img');
-      if (key && img.src) images[key] = img.src;
-    });
+document.querySelectorAll('[data-cfg-img]').forEach(img => {
+  const key = img.getAttribute('data-cfg-img');
+  if (key) {
+    images[key] = img.getAttribute('src') || '';
+  }
+});
 
-    const albumImages = Array.from(document.querySelectorAll('#perspectiveAlbumTrack .square-slide-item img'))
-      .map(img => img.src)
-      .filter(Boolean);
+const albumImages = Array.from(
+  document.querySelectorAll('#perspectiveAlbumTrack .square-slide-item img')
+)
+.map(img => img.getAttribute('src') || '')
+.filter(Boolean);
 
     const maps = {};
     document.querySelectorAll('[data-cfg-map]').forEach(link => {
@@ -2641,9 +2645,12 @@ async function clearAllWishesPermanently() {
 
   function bindEditableImage(img) {
     img.addEventListener('click', function() {
-      if (!isGuestLink && editing) { activeImg = this; imgPicker.click(); }
-      else {
-        document.getElementById('lightboxImg').src = this.src;
+      if (!isGuestLink && editing) {
+        activeImg = this;
+        imgPicker.click();
+      } else {
+        if (!this.getAttribute('src')) return;
+        document.getElementById('lightboxImg').src = this.getAttribute('src');
         document.getElementById('lightbox').style.display = 'flex';
       }
     });
@@ -2695,19 +2702,25 @@ async function clearAllWishesPermanently() {
 
   multiAlbumPicker.addEventListener('change', async function(e) {
     if (isGuestLink) return;
+
     const files = Array.from(e.target.files || []);
+
     for (const file of files) {
       const compressed = await compressImageFile(file, 720, 0.78);
+
       const wrap = document.createElement('div');
       wrap.className = 'square-slide-item';
+
       const img = document.createElement('img');
       img.className = 'editable-img';
-      img.src = compressed;
+      img.setAttribute('src', compressed);
       img.alt = 'Ảnh album vuông';
+
       bindEditableImage(img);
       wrap.appendChild(img);
       albumTrack.appendChild(wrap);
     }
+
     updateSquarePerspective();
     this.value = '';
   });
@@ -2726,11 +2739,16 @@ async function clearAllWishesPermanently() {
 
   imgPicker.addEventListener('change', async function(e) {
     if (isGuestLink) return;
+
     const f = e.target.files[0];
     if (!f || !activeImg) return;
+
     const compressed = await compressImageFile(f, 960, 0.8);
-    activeImg.src = compressed;
+
+    activeImg.setAttribute('src', compressed);
+
     this.value = '';
+    activeImg = null;
   });
 
   function downloadCleanHTML() {
