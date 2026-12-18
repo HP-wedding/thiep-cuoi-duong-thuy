@@ -2387,17 +2387,22 @@ async function clearAllWishesPermanently() {
   }
 
   albumTrack.addEventListener('scroll', updateSquarePerspective, { passive: true });
-  window.addEventListener('load', () => {
-    loadCachedConfigFromStorage();
-    petalsEnabled = (document.body.getAttribute('data-petals') || 'on') !== 'off';
-    updatePetalToggleUI();
-    updateMusicToggleUI();
-    rebuildCalendarGrid();
-    updateSquarePerspective();
-    revealVisibleElements();
-    syncSavedControls();
-    syncWishesFromServer(false);
-  });
+ document.addEventListener('DOMContentLoaded', () => {
+  // Áp dụng cấu hình đã lưu ngay khi HTML được tải
+  loadCachedConfigFromStorage();
+
+  petalsEnabled = (document.body.getAttribute('data-petals') || 'on') !== 'off';
+
+  updatePetalToggleUI();
+  updateMusicToggleUI();
+  rebuildCalendarGrid();
+  updateSquarePerspective();
+  revealVisibleElements();
+  syncSavedControls();
+
+  // Đồng bộ ảnh và cấu hình mới nhất từ máy chủ
+  syncWishesFromServer(false);
+});
 
   if (isGuestLink) {
     const cleanName = guestParam.trim();
