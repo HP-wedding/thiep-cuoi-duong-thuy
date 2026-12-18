@@ -1002,12 +1002,6 @@
       </div>
     </div>
 
-      <div class="intro-plain-action-wrap">
-        <div class="intro-plain-note" data-edit data-cfg-id="intro_note">Celebrate With Us</div>
-        <button type="button" class="intro-open-action" onclick="openCurtain()">Mở Thiệp</button>
-      </div>
-    </div>
-
     <div class="intro-couple-line" data-edit data-cfg-id="intro_couple">Văn Dưỡng &amp; Thu Thuỷ</div>
     <div class="intro-date-line" id="introDateLine" data-edit data-cfg-id="intro_date">17 . 01 . 2027</div>
   </div>
@@ -1561,7 +1555,7 @@ const albumImages = Array.from(
       });
     }
 
-    if (Array.isArray(cfg.albumImages) && cfg.albumImages.length > 0) {
+    if (Array.isArray(cfg.albumImages) && cfg.albumImages.length > 0 && albumTrack) {
       albumTrack.innerHTML = '';
       cfg.albumImages.forEach((srcVal, idx) => {
         const wrap = document.createElement('div');
@@ -2398,7 +2392,9 @@ const albumImages = Array.from(
     items.forEach(item => item.classList.toggle('is-focus', item === closestItem));
   }
 
-  albumTrack.addEventListener('scroll', updateSquarePerspective, { passive: true });
+  if (albumTrack) {
+    albumTrack.addEventListener('scroll', updateSquarePerspective, { passive: true });
+  }
  document.addEventListener('DOMContentLoaded', () => {
   // Áp dụng cấu hình đã lưu ngay khi HTML được tải
   loadCachedConfigFromStorage();
@@ -2441,7 +2437,8 @@ const albumImages = Array.from(
   }
   function closeMusicModal() { document.getElementById('musicModal').style.display = 'none'; }
 
-  document.getElementById('audioFilePicker').addEventListener('change', function(e) {
+  const audioFilePicker = document.getElementById('audioFilePicker');
+  if (audioFilePicker) audioFilePicker.addEventListener('change', function(e) {
     if (isGuestLink) return;
     const file = e.target.files[0];
     if (!file) return;
@@ -2572,7 +2569,8 @@ const albumImages = Array.from(
     document.getElementById(msgId).innerText = '✓ Đã sao chép: ' + val;
   }
 
-  document.getElementById('bottomWishForm').addEventListener('submit', async function(e) {
+  const bottomWishForm = document.getElementById('bottomWishForm');
+  if (bottomWishForm) bottomWishForm.addEventListener('submit', async function(e) {
     e.preventDefault();
     const nameInput = document.getElementById('bottomGuestName');
     const attendSelect = document.getElementById('bottomAttendSelect');
@@ -2718,7 +2716,7 @@ const albumImages = Array.from(
 
       bindEditableImage(img);
       wrap.appendChild(img);
-      albumTrack.appendChild(wrap);
+      if (albumTrack) albumTrack.appendChild(wrap);
     }
 
     updateSquarePerspective();
