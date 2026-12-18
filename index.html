@@ -1623,6 +1623,44 @@ const albumImages = Array.from(
     } catch (_) {}
   }
 
+  function buildGitHubHTMLSnapshot(payload) {
+    // Tao ban HTML tinh: dua hai anh tren phong bi vao thang index.html.
+    // Nguoi xem tren may moi se co anh ngay tu lan tai HTML dau tien,
+    // khong phai doi Apps Script tra cau hinh moi hien anh.
+    const snapshot = document.documentElement.cloneNode(true);
+    snapshot.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    snapshot.querySelector('body')?.classList.remove('editing-mode');
+
+    ['intro_img_1', 'intro_img_2'].forEach(key => {
+      const img = snapshot.querySelector(`[data-cfg-img="${key}"]`);
+      const src = payload?.images?.[key];
+      if (!img || !src) return;
+      img.setAttribute('src', src);
+      img.setAttribute('loading', 'eager');
+      img.setAttribute('fetchpriority', 'high');
+      img.setAttribute('decoding', 'async');
+    });
+
+    const head = snapshot.querySelector('head');
+    if (head) {
+      head.querySelectorAll('link[data-intro-image-preload]').forEach(el => el.remove());
+      ['intro_img_1', 'intro_img_2'].forEach(key => {
+        const src = payload?.images?.[key];
+        if (!src || src.startsWith('data:')) return;
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = src;
+        link.setAttribute('data-intro-image-preload', key);
+        head.appendChild(link);
+      });
+      const stamp = head.querySelector('meta[name="wedding-config-updated"]');
+      if (stamp) stamp.setAttribute('content', String(Date.now()));
+    }
+
+    return '<!DOCTYPE html>\n' + snapshot.outerHTML;
+  }
+
   async function saveConfigDirectlyOnline() {
     if (isGuestLink) return;
     if (!hasSharedBackend()) {
@@ -1665,6 +1703,7 @@ const albumImages = Array.from(
     } catch (_) {}
 
     try {
+      const htmlSnapshot = buildGitHubHTMLSnapshot(payload);
       await fetch(scriptURL, {
         method: 'POST',
         mode: 'no-cors',
@@ -1672,10 +1711,11 @@ const albumImages = Array.from(
         body: JSON.stringify({
           type: 'config',
           pin: adminPin.trim(),
-          payload: payload
+          payload: payload,
+          html: htmlSnapshot
         })
       });
-      showMusicToast('✓ Đã gửi yêu cầu lưu. Hãy kiểm tra link khách mời để xác nhận cập nhật.');
+      showMusicToast('✓ Đã gửi lưu cấu hình và cập nhật HTML. Hãy mở link khách mời để kiểm tra.');
       setTimeout(() => syncWishesFromServer(false), 900);
     } catch (_) {
       showMusicToast('⚠️ Lỗi mạng khi lưu lên web');
