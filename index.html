@@ -1109,7 +1109,7 @@
         <div class="event-lunar" data-edit data-cfg-id="ev1_lunar">(Tức ngày 08 tháng 12 năm Bính Ngọ)</div>
         <div class="event-place-title" data-edit data-cfg-id="ev1_place">TƯ GIA NHÀ TRAI</div>
         <div class="event-address" data-edit data-cfg-id="ev1_addr">Thôn Trực Thuận, xã Quang Hưng, tỉnh Ninh Bình</div>
-        <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev1_map">📍 Xem Bản Đồ</a>
+        <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev1_map" onclick="return handleMapButtonClick(event, this)">📍 Xem Bản Đồ</a>
       </div>
 
       <div class="event-arch-card motion-photo" style="--delay: 180ms;">
@@ -1119,7 +1119,7 @@
         <div class="event-lunar" data-edit data-cfg-id="ev2_lunar">(Tức ngày 08 tháng 12 năm Bính Ngọ)</div>
         <div class="event-place-title" data-edit data-cfg-id="ev2_place">TƯ GIA NHÀ TRAI</div>
         <div class="event-address" data-edit data-cfg-id="ev2_addr">Thôn Trực Thuận, xã Quang Hưng, tỉnh Ninh Bình</div>
-        <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev2_map">📍 Xem Bản Đồ</a>
+        <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev2_map" onclick="return handleMapButtonClick(event, this)">📍 Xem Bản Đồ</a>
       </div>
 
       <div class="event-arch-card motion-photo" style="--delay: 240ms;">
@@ -1129,7 +1129,7 @@
         <div class="event-lunar" id="mainEventLunar" data-edit data-cfg-id="ev3_lunar">(Tức ngày 09 tháng 12 năm Bính Ngọ)</div>
         <div class="event-place-title" data-edit data-cfg-id="ev3_place">TƯ GIA NHÀ TRAI</div>
         <div class="event-address" data-edit data-cfg-id="ev3_addr">Thôn Trực Thuận, xã Quang Hưng, tỉnh Ninh Bình</div>
-        <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev3_map">📍 Xem Bản Đồ</a>
+        <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev3_map" onclick="return handleMapButtonClick(event, this)">📍 Xem Bản Đồ</a>
       </div>
     </div>
 
@@ -2912,41 +2912,43 @@ const albumImages = Array.from(
 
   loadSavedMaps();
 
-  // Bắt click tại WINDOW CAPTURE (trước mọi listener ở document/element),
-  // để nút bản đồ không thể tự mở Google Maps khi đang bật chế độ sửa.
-  window.addEventListener('click', function(e) {
-    const target = e.target;
-    const mapLink = target && target.closest ? target.closest('a.map-edit-link[data-cfg-map]') : null;
-    const editIsOn = editing || document.body.classList.contains('editing-mode');
-    if (!mapLink || isGuestLink || !editIsOn) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-
-    const currentUrl = (mapLink.getAttribute('href') || '').trim();
-    const input = window.prompt('Dán link Google Maps mới cho địa điểm này rồi nhấn OK:', currentUrl);
-    if (input === null) return;
-
-    let nextUrl = input.trim();
-    if (!nextUrl) {
-      showMusicToast('Link bản đồ không được để trống');
-      return;
+  // Nut ban do: khi dang sua thi mo hop nhap link; khi xem binh thuong thi mo ban do.
+  // Xu ly truc tiep tren tung nut de khong phu thuoc vao thu tu cac event listener khac.
+  function handleMapButtonClick(event, mapLink) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
     }
-    if (!/^https?:\/\//i.test(nextUrl)) nextUrl = 'https://' + nextUrl;
+    if (isGuestLink) return false;
 
-    try {
-      const parsed = new URL(nextUrl);
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('invalid URL');
-      mapLink.setAttribute('href', parsed.href);
-      mapLink.href = parsed.href;
-      saveMapsToStorage();
-      lastConfigSignature = '';
-      showMusicToast('✓ Đã đổi link bản đồ. Bấm “Lưu Trực Tiếp Lên Web” để lưu lên web.');
-    } catch (_) {
-      showMusicToast('Link không hợp lệ. Hãy dán link Google Maps đầy đủ.');
+    if (editing || document.body.classList.contains('editing-mode')) {
+      const currentUrl = (mapLink.getAttribute('href') || '').trim();
+      const input = window.prompt('SỬA LINK BẢN ĐỒ\nDán link Google Maps mới cho địa điểm này:', currentUrl);
+      if (input === null) return false;
+      let nextUrl = input.trim();
+      if (!nextUrl) {
+        showMusicToast('Link bản đồ không được để trống');
+        return false;
+      }
+      if (!/^https?:\/\//i.test(nextUrl)) nextUrl = 'https://' + nextUrl;
+      try {
+        const parsed = new URL(nextUrl);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('invalid URL');
+        mapLink.setAttribute('href', parsed.href);
+        mapLink.href = parsed.href;
+        saveMapsToStorage();
+        lastConfigSignature = '';
+        showMusicToast('✓ Đã đổi link bản đồ. Bấm “Lưu Trực Tiếp Lên Web” để lưu lên web.');
+      } catch (_) {
+        showMusicToast('Link không hợp lệ. Hãy dán link Google Maps đầy đủ.');
+      }
+      return false;
     }
-  }, true);
+
+    const url = (mapLink.getAttribute('href') || '').trim();
+    if (url) window.open(url, '_blank', 'noopener');
+    return false;
+  }
 
   imgPicker.addEventListener('change', async function(e) {
     if (isGuestLink) return;
