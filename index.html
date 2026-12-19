@@ -2876,15 +2876,38 @@ const albumImages = Array.from(
 
   // Anh trong thiep da duoc co dinh bang URL trong HTML; khong gan su kien sua anh.
 
-  document.querySelectorAll('.map-edit-link').forEach(link => {
-    link.addEventListener('click', function(e) {
-      if (!isGuestLink && editing) {
-        e.preventDefault();
-        const url = prompt('Dán link Google Maps mới cho tiệc này:', this.href);
-        if (url) this.href = url;
-      }
-    });
-  });
+  // Bat su kien o capture tren document de chan trinh duyet mo Google Maps
+  // truoc khi su kien click toi the <a> khi dang o che do sua.
+  document.addEventListener('click', function(e) {
+    const mapLink = e.target.closest('.map-edit-link');
+    if (!mapLink || isGuestLink || !editing) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+
+    const currentUrl = mapLink.getAttribute('href') || 'https://maps.google.com';
+    const enteredUrl = window.prompt(
+      'Dán link Google Maps của địa điểm mới cho tiệc này:',
+      currentUrl
+    );
+    if (enteredUrl === null) return;
+
+    const newUrl = enteredUrl.trim();
+    if (!newUrl) {
+      window.alert('Bạn chưa nhập đường dẫn bản đồ. Link cũ được giữ nguyên.');
+      return;
+    }
+
+    try {
+      const parsedUrl = new URL(newUrl);
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('invalid');
+      mapLink.setAttribute('href', parsedUrl.href);
+      showMusicToast('Đã cập nhật link bản đồ cho mục này.');
+    } catch (_) {
+      window.alert('Link không hợp lệ. Hãy dán đường dẫn Google Maps bắt đầu bằng https://');
+    }
+  }, true);
 
   imgPicker.addEventListener('change', async function(e) {
     if (isGuestLink) return;
