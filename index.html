@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <!-- WEDDING_CONFIG_SYNC -->
-<meta name="wedding-config-updated" content="1797648003777">
+<meta name="wedding-config-updated" content="1797603268627">
   <meta property="og:type" content="website">
 <meta property="og:url" content="https://hp-wedding.github.io/thiep-cuoi-duong-thuy/">
 <meta property="og:title" content="Thiệp Mời Cưới – Dương & Thủy">
@@ -970,6 +970,8 @@
     .ed-download { background: #334155; }
     body:not(.guest-view).editing-mode [data-edit] { outline: 1.5px dashed #d97706; background: rgba(255, 248, 220, 0.65); cursor: text; }
     body:not(.guest-view).editing-mode img { outline: 2.5px dashed #2563eb; cursor: pointer; }
+    /* Tranh nhay anh cu: neu HTML chua dong goi URL moi, an anh cho den khi cau hinh may chu duoc ap dung. */
+    body:not([data-html-images-fixed="true"]):not([data-images-ready="true"]) .editable-img { visibility: hidden; }
   </style>
 </head>
 <body data-motion="smooth" data-petals="on">
@@ -1540,10 +1542,11 @@ const albumImages = Array.from(
     };
   }
 
-  function applyLiveConfigPayload(cfg) {
+  function applyLiveConfigPayload(cfg, options = {}) {
     if (!cfg || typeof cfg !== 'object') return;
     const sig = JSON.stringify(cfg);
-    if (sig === lastConfigSignature) return;
+    const applyImages = options.applyImages === true;
+    if (sig === lastConfigSignature && !applyImages) return;
     lastConfigSignature = sig;
 
     try {
@@ -1569,19 +1572,20 @@ const albumImages = Array.from(
       });
     }
 
-    // Cau hinh cu chi duoc dung lam fallback cho HTML chua duoc dong goi anh.
-    // Sau lan luu HTML dau tien, cac URL trong HTML la nguon chinh.
+    // URL trong HTML da duoc dong goi la nguon chinh. Neu chua dong goi,
+    // chi cau hinh moi nhat tu may chu moi duoc phep cap nhat anh (khong dung cache cu).
     const htmlImagesFixed = document.body.getAttribute('data-html-images-fixed') === 'true';
-    if (!htmlImagesFixed && cfg.images && typeof cfg.images === 'object') {
+    if (applyImages && !htmlImagesFixed && cfg.images && typeof cfg.images === 'object') {
       Object.entries(cfg.images).forEach(([key, srcVal]) => {
         const img = document.querySelector(`[data-cfg-img="${key}"]`);
-        if (img && srcVal && !img.getAttribute('src')) {
-          img.setAttribute('src', srcVal);
+        if (img && typeof srcVal === 'string' && srcVal.trim()) {
+          img.setAttribute('src', srcVal.trim());
+          img.removeAttribute('srcset');
         }
       });
     }
 
-    if (!htmlImagesFixed && Array.isArray(cfg.albumImages) && cfg.albumImages.length > 0 && albumTrack) {
+    if (applyImages && !htmlImagesFixed && Array.isArray(cfg.albumImages) && cfg.albumImages.length > 0 && albumTrack) {
       albumTrack.innerHTML = '';
       cfg.albumImages.forEach((srcVal, idx) => {
         const wrap = document.createElement('div');
@@ -1644,7 +1648,8 @@ const albumImages = Array.from(
     try {
       const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
       if (raw) {
-        applyLiveConfigPayload(JSON.parse(raw));
+        // Chi dung cache cho noi dung/bo cuc; tuyet doi khong hien anh tu cache cu.
+        applyLiveConfigPayload(JSON.parse(raw), { applyImages: false });
       }
     } catch (_) {}
   }
@@ -1795,6 +1800,7 @@ const albumImages = Array.from(
   /* CHỈ HIỂN THỊ LỜI CHÚC KHI ĐÃ CÓ TRÊN SHEET */
   async function syncWishesFromServer(showNotice = false) {
     if (!hasSharedBackend()) {
+      document.body.setAttribute('data-images-ready', 'true');
       sheetWishes = [];
       lastSeenSignature = '';
       if (tiktokLayer) tiktokLayer.innerHTML = '';
@@ -1806,12 +1812,17 @@ const albumImages = Array.from(
 
     try {
       const res = await fetch(`${scriptURL}?action=list&_t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
-      if (!res.ok) return;
+      if (!res.ok) {
+        document.body.setAttribute('data-images-ready', 'true');
+        return;
+      }
       const data = await res.json();
 
       if (data && data.config && !editing) {
-        applyLiveConfigPayload(data.config);
+        applyLiveConfigPayload(data.config, { applyImages: true });
       }
+      // Den day, anh da duoc cap nhat tu cau hinh moi nhat (hoac giu nguyen URL trong HTML neu da dong goi).
+      document.body.setAttribute('data-images-ready', 'true');
 
       const rawRows = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
       const cleanSheetList = rawRows.map(normalizeRowItem).filter(Boolean);
@@ -1835,6 +1846,7 @@ const albumImages = Array.from(
         showMusicToast(cleanSheetList.length ? `Có ${cleanSheetList.length} lời chúc trên Sheet` : 'Sheet hiện chưa có lời chúc');
       }
     } catch (_) {
+      document.body.setAttribute('data-images-ready', 'true');
       if (showNotice) {
         showMusicToast('Chưa kết nối được Sheet');
       }
