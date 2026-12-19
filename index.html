@@ -971,6 +971,15 @@
     body:not(.guest-view).editing-mode [data-edit] { outline: 1.5px dashed #d97706; background: rgba(255, 248, 220, 0.65); cursor: text; }
     body:not(.guest-view).editing-mode img { outline: 2.5px dashed #2563eb; cursor: pointer; }
     /* Hien thi ngay cac anh da co URL trong HTML; khong an anh trong luc cho may chu phan hoi. */
+    img[data-cfg-img="thankyou_bg"] {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    max-height: 300px;
+    object-fit: cover;
+    margin: 0 auto;
+}
   </style>
 </head>
 <body data-motion="smooth" data-petals="on" data-html-images-fixed="true">
