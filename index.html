@@ -2876,37 +2876,58 @@ const albumImages = Array.from(
 
   // Anh trong thiep da duoc co dinh bang URL trong HTML; khong gan su kien sua anh.
 
-  // Bat su kien o capture tren document de chan trinh duyet mo Google Maps
-  // truoc khi su kien click toi the <a> khi dang o che do sua.
-  document.addEventListener('click', function(e) {
-    const mapLink = e.target.closest('.map-edit-link');
-    if (!mapLink || isGuestLink || !editing) return;
+  // Xu ly truc tiep tren tung nut ban do. Khi dang sua, chan hanh vi cua the <a>
+  // ngay tai nut bam, tranh truong hop trinh duyet mo tab Google Maps.
+  function handleMapLinkEdit(e, mapLink) {
+    if (isGuestLink || !editing) return true;
 
-    e.preventDefault();
-    e.stopPropagation();
-    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    }
 
     const currentUrl = mapLink.getAttribute('href') || 'https://maps.google.com';
     const enteredUrl = window.prompt(
       'Dán link Google Maps của địa điểm mới cho tiệc này:',
       currentUrl
     );
-    if (enteredUrl === null) return;
+    if (enteredUrl === null) return false;
 
     const newUrl = enteredUrl.trim();
     if (!newUrl) {
       window.alert('Bạn chưa nhập đường dẫn bản đồ. Link cũ được giữ nguyên.');
-      return;
+      return false;
     }
 
     try {
       const parsedUrl = new URL(newUrl);
       if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('invalid');
       mapLink.setAttribute('href', parsedUrl.href);
+      mapLink.href = parsedUrl.href;
       showMusicToast('Đã cập nhật link bản đồ cho mục này.');
     } catch (_) {
       window.alert('Link không hợp lệ. Hãy dán đường dẫn Google Maps bắt đầu bằng https://');
     }
+    return false;
+  }
+
+  document.querySelectorAll('.map-edit-link').forEach(function(mapLink) {
+    mapLink.addEventListener('click', function(e) {
+      if (editing && !isGuestLink) handleMapLinkEdit(e, mapLink);
+    }, true);
+    // Lop bao ve thu hai: onclick tra ve false se ngan dieu huong cua lien ket.
+    mapLink.onclick = function(e) {
+      if (editing && !isGuestLink) return handleMapLinkEdit(e, mapLink);
+      return true;
+    };
+  });
+
+  // Bat o capture tren document de chan ca truong hop click vao phan tu con trong nut.
+  document.addEventListener('click', function(e) {
+    const target = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
+    const mapLink = target && target.closest ? target.closest('.map-edit-link') : null;
+    if (mapLink && editing && !isGuestLink) handleMapLinkEdit(e, mapLink);
   }, true);
 
   imgPicker.addEventListener('change', async function(e) {
