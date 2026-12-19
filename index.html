@@ -2915,38 +2915,62 @@ const albumImages = Array.from(
   // Nut ban do: khi dang sua thi mo hop nhap link; khi xem binh thuong thi mo ban do.
   // Xu ly truc tiep tren tung nut de khong phu thuoc vao thu tu cac event listener khac.
   function handleMapButtonClick(event, mapLink) {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
+    if (event) { event.preventDefault(); event.stopPropagation(); }
     if (isGuestLink) return false;
 
-    if (editing || document.body.classList.contains('editing-mode')) {
-      const currentUrl = (mapLink.getAttribute('href') || '').trim();
-      const input = window.prompt('SỬA LINK BẢN ĐỒ\nDán link Google Maps mới cho địa điểm này:', currentUrl);
-      if (input === null) return false;
-      let nextUrl = input.trim();
-      if (!nextUrl) {
-        showMusicToast('Link bản đồ không được để trống');
-        return false;
-      }
-      if (!/^https?:\/\//i.test(nextUrl)) nextUrl = 'https://' + nextUrl;
-      try {
-        const parsed = new URL(nextUrl);
-        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('invalid URL');
-        mapLink.setAttribute('href', parsed.href);
-        mapLink.href = parsed.href;
-        saveMapsToStorage();
-        lastConfigSignature = '';
-        showMusicToast('✓ Đã đổi link bản đồ. Bấm “Lưu Trực Tiếp Lên Web” để lưu lên web.');
-      } catch (_) {
-        showMusicToast('Link không hợp lệ. Hãy dán link Google Maps đầy đủ.');
-      }
+    const editMode = editing || document.body.classList.contains('editing-mode');
+    if (!editMode) {
+      const url = (mapLink.getAttribute('href') || '').trim();
+      if (url) window.open(url, '_blank', 'noopener');
       return false;
     }
 
-    const url = (mapLink.getAttribute('href') || '').trim();
-    if (url) window.open(url, '_blank', 'noopener');
+    // Mo khung sua ngay ben canh nut, khong dung window.prompt.
+    const oldEditor = mapLink.parentNode.querySelector('.map-inline-editor');
+    if (oldEditor) { oldEditor.remove(); mapLink.style.display = ''; }
+    const editor = document.createElement('div');
+    editor.className = 'map-inline-editor';
+    editor.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:8px auto;max-width:100%;';
+
+    const input = document.createElement('input');
+    input.type = 'url';
+    input.value = mapLink.getAttribute('href') || '';
+    input.placeholder = 'Dán link Google Maps mới vào đây';
+    input.setAttribute('aria-label', 'Link Google Maps mới');
+    input.style.cssText = 'box-sizing:border-box;width:min( min(82vw,360px),100% );padding:10px 12px;border:1px solid #b7791f;border-radius:10px;font-size:14px;background:#fff;color:#333;';
+
+    const save = document.createElement('button');
+    save.type = 'button'; save.textContent = 'Lưu link';
+    save.style.cssText = 'padding:10px 14px;border:0;border-radius:20px;background:#8b151b;color:#fff;font-weight:700;cursor:pointer;';
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.textContent = 'Huỷ';
+    cancel.style.cssText = 'padding:10px 14px;border:1px solid #d8b8bd;border-radius:20px;background:#fff;color:#8b151b;cursor:pointer;';
+
+    save.addEventListener('click', function () {
+      let nextUrl = input.value.trim();
+      if (!nextUrl) { input.focus(); input.setCustomValidity('Vui lòng dán link bản đồ.'); input.reportValidity(); return; }
+      if (!/^https?:\/\//i.test(nextUrl)) nextUrl = 'https://' + nextUrl;
+      try {
+        const parsed = new URL(nextUrl);
+        if (!/^https?:$/.test(parsed.protocol)) throw new Error('invalid URL');
+        mapLink.setAttribute('href', parsed.href);
+        mapLink.href = parsed.href;
+        saveMapsToStorage();
+        if (typeof lastConfigSignature !== 'undefined') lastConfigSignature = '';
+        editor.remove(); mapLink.style.display = '';
+        showMusicToast('✓ Đã đổi link bản đồ. Nhấn “Lưu Trực Tiếp Lên Web” để lưu lên web.');
+      } catch (_) {
+        input.setCustomValidity('Link không hợp lệ. Hãy dán link Google Maps đầy đủ.');
+        input.reportValidity(); input.focus();
+      }
+    });
+    cancel.addEventListener('click', function () { editor.remove(); mapLink.style.display = ''; });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') save.click(); if (e.key === 'Escape') cancel.click(); });
+
+    mapLink.style.display = 'none';
+    editor.append(input, save, cancel);
+    mapLink.insertAdjacentElement('afterend', editor);
+    input.focus(); input.select();
     return false;
   }
 
