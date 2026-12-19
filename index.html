@@ -2912,21 +2912,20 @@ const albumImages = Array.from(
 
   loadSavedMaps();
 
-  // Bắt sự kiện ở document CAPTURE để chặn điều hướng Google Maps tuyệt đối
-  // khi đang bật chế độ sửa (kể cả khi người dùng bấm vào chữ bên trong nút).
-  document.addEventListener('click', function(e) {
-    const mapLink = e.target.closest && e.target.closest('a.map-edit-link[data-cfg-map]');
-    if (!mapLink || !editing) return;
+  // Bắt click tại WINDOW CAPTURE (trước mọi listener ở document/element),
+  // để nút bản đồ không thể tự mở Google Maps khi đang bật chế độ sửa.
+  window.addEventListener('click', function(e) {
+    const target = e.target;
+    const mapLink = target && target.closest ? target.closest('a.map-edit-link[data-cfg-map]') : null;
+    const editIsOn = editing || document.body.classList.contains('editing-mode');
+    if (!mapLink || isGuestLink || !editIsOn) return;
 
     e.preventDefault();
     e.stopPropagation();
-    e.stopImmediatePropagation();
+    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
 
     const currentUrl = (mapLink.getAttribute('href') || '').trim();
-    const input = window.prompt(
-      'Dán link Google Maps mới cho địa điểm này rồi nhấn OK:',
-      currentUrl
-    );
+    const input = window.prompt('Dán link Google Maps mới cho địa điểm này rồi nhấn OK:', currentUrl);
     if (input === null) return;
 
     let nextUrl = input.trim();
@@ -2938,12 +2937,12 @@ const albumImages = Array.from(
 
     try {
       const parsed = new URL(nextUrl);
-      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('invalid');
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('invalid URL');
       mapLink.setAttribute('href', parsed.href);
       mapLink.href = parsed.href;
       saveMapsToStorage();
       lastConfigSignature = '';
-      showMusicToast('✓ Đã đổi link bản đồ. Bấm “Lưu Trực Tiếp Lên Web” để lưu thay đổi.');
+      showMusicToast('✓ Đã đổi link bản đồ. Bấm “Lưu Trực Tiếp Lên Web” để lưu lên web.');
     } catch (_) {
       showMusicToast('Link không hợp lệ. Hãy dán link Google Maps đầy đủ.');
     }
