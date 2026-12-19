@@ -2912,33 +2912,42 @@ const albumImages = Array.from(
 
   loadSavedMaps();
 
-  document.querySelectorAll('.map-edit-link').forEach(link => {
-    link.addEventListener('click', function(e) {
-      if (isGuestLink || !editing) return;
+  // Bắt sự kiện ở document CAPTURE để chặn điều hướng Google Maps tuyệt đối
+  // khi đang bật chế độ sửa (kể cả khi người dùng bấm vào chữ bên trong nút).
+  document.addEventListener('click', function(e) {
+    const mapLink = e.target.closest && e.target.closest('a.map-edit-link[data-cfg-map]');
+    if (!mapLink || !editing) return;
 
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
 
-      const currentUrl = (this.getAttribute('href') || this.href || '').trim();
-      const input = window.prompt('Dán link Google Maps mới cho tiệc này:', currentUrl);
-      if (input === null) return;
+    const currentUrl = (mapLink.getAttribute('href') || '').trim();
+    const input = window.prompt(
+      'Dán link Google Maps mới cho địa điểm này rồi nhấn OK:',
+      currentUrl
+    );
+    if (input === null) return;
 
-      let nextUrl = input.trim();
-      if (!nextUrl) {
-        showMusicToast('Link map không được để trống');
-        return;
-      }
-      if (!/^https?:\/\//i.test(nextUrl)) {
-        nextUrl = 'https://' + nextUrl;
-      }
+    let nextUrl = input.trim();
+    if (!nextUrl) {
+      showMusicToast('Link bản đồ không được để trống');
+      return;
+    }
+    if (!/^https?:\/\//i.test(nextUrl)) nextUrl = 'https://' + nextUrl;
 
-      this.setAttribute('href', nextUrl);
-      this.href = nextUrl;
+    try {
+      const parsed = new URL(nextUrl);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('invalid');
+      mapLink.setAttribute('href', parsed.href);
+      mapLink.href = parsed.href;
       saveMapsToStorage();
-      showMusicToast('✓ Đã cập nhật link bản đồ. Nhấn Lưu Trực Tiếp Lên Web để lưu.');
-    }, true);
-  });
+      lastConfigSignature = '';
+      showMusicToast('✓ Đã đổi link bản đồ. Bấm “Lưu Trực Tiếp Lên Web” để lưu thay đổi.');
+    } catch (_) {
+      showMusicToast('Link không hợp lệ. Hãy dán link Google Maps đầy đủ.');
+    }
+  }, true);
 
   imgPicker.addEventListener('change', async function(e) {
     if (isGuestLink) return;
