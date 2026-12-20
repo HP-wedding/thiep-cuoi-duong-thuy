@@ -576,6 +576,17 @@
       font-family: 'Cormorant Garamond', serif; font-size: 12px; font-weight: 700;
       letter-spacing: 3px; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 6px;
     }
+    .countdown-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 22px;
+      margin-bottom: -10px;
+      text-align: center;
+    }
     .countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 22px 0 4px; }
     .time-box {
       background: var(--pink-card); border: 1px solid var(--pink-border);
@@ -1196,6 +1207,7 @@
       </div>
     </div>
 
+    <div class="countdown-heading motion-text" style="--delay: 160ms;" data-edit data-cfg-id="countdown_label">Countdown</div>
     <div class="countdown motion-text" style="--delay: 200ms;">
       <div class="time-box"><span id="days">00</span><small>Ngày</small></div>
       <div class="time-box"><span id="hours">00</span><small>Giờ</small></div>
