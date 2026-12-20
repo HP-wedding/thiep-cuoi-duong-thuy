@@ -972,14 +972,17 @@
     body:not(.guest-view).editing-mode img { outline: 2.5px dashed #2563eb; cursor: pointer; }
     /* Hien thi ngay cac anh da co URL trong HTML; khong an anh trong luc cho may chu phan hoi. */
     img[data-cfg-img="thankyou_bg"] {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
     max-width: none;
     max-height: none;
-    object-fit: contain;
+    object-fit: cover;
     object-position: center center;
-    margin: 0 auto;
+    z-index: 0;
+    cursor: pointer;
 }
   </style>
 </head>
@@ -1226,7 +1229,7 @@
 
   <!-- 6. TRANG CUỐI CẢM ƠN -->
   <div class="thankyou-section reveal-on-scroll">
-    <img data-cfg-img="thankyou_bg" alt="Ảnh nền trang cảm ơn" src="https://cdn.phototourl.com/anon/2026-12-19-fd4baaec-7070-431c-af6a-e2e376e8b4e2.jpg" loading="eager" decoding="async">
+    <img class="thankyou-bg-img" data-cfg-img="thankyou_bg" alt="Ảnh nền trang cảm ơn" src="https://cdn.phototourl.com/anon/2026-12-19-fd4baaec-7070-431c-af6a-e2e376e8b4e2.jpg" loading="eager" decoding="async">
     <div class="thankyou-scrim"></div>
     <div class="thankyou-content">
       <div class="thankyou-script motion-text" style="--delay: 80ms;" data-edit data-cfg-id="ty_script">Thank You!</div>
@@ -1269,7 +1272,6 @@
     <div class="rsvp-record-list" id="rsvpRecordList"></div>
     <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
       <button type="button" class="btn" style="margin-top: 0; background: #0369a1;" onclick="syncWishesFromServer(true)">🔄 Làm Mới</button>
-      <button type="button" class="btn" style="margin-top: 0; background: #991b1b;" onclick="clearLocalWishesOnly()">🗑️ Xoá Bộ Nhớ Tạm</button>
       <button type="button" class="btn" style="margin-top: 0; background: #991b1b;" onclick="clearLocalWishesOnly()">🗑️ Xoá Bộ Nhớ Tạm</button>
 <button type="button" class="btn" style="margin-top: 0; background: #b91c1c;" onclick="clearAllWishesPermanently()">🗑️ XÓA HẲN DỮ LIỆU</button>
       <button type="button" class="btn" style="margin-top: 0; background: #6b5a5f;" onclick="closeRsvpListModal()">Đóng</button>
