@@ -1018,17 +1018,18 @@
     .ed-download { background: #334155; }
     body:not(.guest-view).editing-mode [data-edit] { outline: 1.5px dashed #d97706; background: rgba(255, 248, 220, 0.65); cursor: text; }
     body:not(.guest-view).editing-mode img { outline: 2.5px dashed #2563eb; cursor: pointer; }
-    /* Hien thi ngay cac anh da co URL trong HTML; khong an anh trong luc cho may chu phan hoi. */
     img[data-cfg-img="thankyou_bg"] {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    object-fit: contain;
-    object-position: center center;
-    margin: 0 auto;
-}
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: cover;
+      object-position: center center;
+      margin: 0 auto;
+    }
   </style>
 </head>
 <body data-motion="smooth" data-petals="on" data-html-images-fixed="true">
@@ -1045,13 +1046,13 @@
     <div class="intro-kicker" data-edit data-cfg-id="intro_kicker">Trân Trọng Kính Mời</div>
     <div class="intro-heading" data-edit data-cfg-id="intro_heading">We got married</div>
 
-        <div class="intro-gallery-box">
+    <div class="intro-gallery-box">
       <div class="intro-photo-pair">
         <div class="intro-photo-item">
-          <img src="https://cdn.phototourl.com/anon/2026-12-18-b34e8c6c-e5c2-4fb2-a8b8-971a3ca18c0f.jpg" alt="Ảnh cưới mở đầu 1" loading="eager" fetchpriority="high" decoding="async">
+          <img data-cfg-img="intro_img_1" src="https://cdn.phototourl.com/anon/2026-12-18-b34e8c6c-e5c2-4fb2-a8b8-971a3ca18c0f.jpg" alt="Ảnh cưới mở đầu 1" loading="eager" fetchpriority="high" decoding="async">
         </div>
         <div class="intro-photo-item">
-          <img src="https://cdn.phototourl.com/anon/2026-12-18-a6ebb226-5e18-4e2b-9abe-a951de9cef28.jpg" alt="Ảnh cưới mở đầu 2" loading="eager" fetchpriority="high" decoding="async">
+          <img data-cfg-img="intro_img_2" src="https://cdn.phototourl.com/anon/2026-12-18-a6ebb226-5e18-4e2b-9abe-a951de9cef28.jpg" alt="Ảnh cưới mở đầu 2" loading="eager" fetchpriority="high" decoding="async">
         </div>
       </div>
 
@@ -1134,7 +1135,7 @@
     </div>
   </div>
 
-  <!-- 3. TRÂN TRỌNG KÍNH MỜI + 3 ẢNH + 3 TIỆC -->
+  <!-- 3. TRÂN TRỌNG KÍNH MỜI + 3 ẢNH + CÁC SỰ KIỆN / TIỆC -->
   <div class="section reveal-on-scroll">
     <div class="invite-heading motion-text" style="--delay: 60ms;" data-edit data-cfg-id="invite_head">TRÂN TRỌNG KÍNH MỜI</div>
     <div class="guest-name-script motion-text" style="--delay: 140ms;" id="guestDisplay" data-edit data-cfg-id="invite_guest_default">Quý khách</div>
@@ -1154,7 +1155,17 @@
     </div>
 
     <div class="parties-stack">
-      <div class="event-arch-card motion-photo" style="--delay: 120ms;">
+      <div class="event-arch-card motion-photo" style="--delay: 90ms;">
+        <div class="event-main-title" data-edit data-cfg-id="ev0_title">LỄ ĂN HỎI</div>
+        <div class="event-time-line" data-edit data-cfg-id="ev0_time">09h00, Thứ Bảy</div>
+        <div class="event-big-date" data-edit data-cfg-id="ev0_date">16 . 01 . 2027</div>
+        <div class="event-lunar" data-edit data-cfg-id="ev0_lunar">(Tức ngày 08 tháng 12 năm Bính Ngọ)</div>
+        <div class="event-place-title" data-edit data-cfg-id="ev0_place">TƯ GIA NHÀ GÁI</div>
+        <div class="event-address" data-edit data-cfg-id="ev0_addr">Thôn Thụ Ích, xã Nghĩa Hưng, tỉnh Ninh Bình</div>
+        <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev0_map">📍 Xem Bản Đồ</a>
+      </div>
+
+      <div class="event-arch-card motion-photo" style="--delay: 140ms;">
         <div class="event-main-title" data-edit data-cfg-id="ev1_title">TIỆC CHUNG VUI</div>
         <div class="event-time-line" data-edit data-cfg-id="ev1_time">17h00, Thứ Bảy</div>
         <div class="event-big-date" data-edit data-cfg-id="ev1_date">16 . 01 . 2027</div>
@@ -1164,11 +1175,11 @@
         <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev1_map">📍 Xem Bản Đồ</a>
       </div>
 
-      <div class="event-arch-card motion-photo" style="--delay: 180ms;">
+      <div class="event-arch-card motion-photo" style="--delay: 190ms;">
         <div class="event-main-title" data-edit data-cfg-id="ev2_title">BỮA CƠM THÂN MẬT</div>
         <div class="event-time-line" data-edit data-cfg-id="ev2_time">9h00, Chủ Nhật</div>
         <div class="event-big-date" data-edit data-cfg-id="ev2_date">17 . 01 . 2027</div>
-        <div class="event-lunar" data-edit data-cfg-id="ev2_lunar">(Tức ngày 08 tháng 12 năm Bính Ngọ)</div>
+        <div class="event-lunar" data-edit data-cfg-id="ev2_lunar">(Tức ngày 09 tháng 12 năm Bính Ngọ)</div>
         <div class="event-place-title" data-edit data-cfg-id="ev2_place">TƯ GIA NHÀ TRAI</div>
         <div class="event-address" data-edit data-cfg-id="ev2_addr">Thôn Trực Thuận, xã Quang Hưng, tỉnh Ninh Bình</div>
         <a href="https://maps.google.com" target="_blank" class="btn map-edit-link" data-cfg-map="ev2_map">📍 Xem Bản Đồ</a>
@@ -1230,6 +1241,7 @@
         <img src="https://cdn.phototourl.com/anon/2026-12-19-072f134a-ef17-449a-8da0-27600e662a35.jpg" alt="Ảnh vuông 10">
       </div>
     </div>
+    <button type="button" class="add-album-btn" onclick="triggerAddAlbumPhotos()">＋ Thêm Ảnh Vào Album</button>
     <input type="file" id="multiAlbumPicker" accept="image/*" multiple style="display:none">
   </div>
 
@@ -1316,8 +1328,7 @@
     <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
       <button type="button" class="btn" style="margin-top: 0; background: #0369a1;" onclick="syncWishesFromServer(true)">🔄 Làm Mới</button>
       <button type="button" class="btn" style="margin-top: 0; background: #991b1b;" onclick="clearLocalWishesOnly()">🗑️ Xoá Bộ Nhớ Tạm</button>
-      <button type="button" class="btn" style="margin-top: 0; background: #991b1b;" onclick="clearLocalWishesOnly()">🗑️ Xoá Bộ Nhớ Tạm</button>
-<button type="button" class="btn" style="margin-top: 0; background: #b91c1c;" onclick="clearAllWishesPermanently()">🗑️ XÓA HẲN DỮ LIỆU</button>
+      <button type="button" class="btn" style="margin-top: 0; background: #b91c1c;" onclick="clearAllWishesPermanently()">🗑️ XÓA HẲN DỮ LIỆU</button>
       <button type="button" class="btn" style="margin-top: 0; background: #6b5a5f;" onclick="closeRsvpListModal()">Đóng</button>
     </div>
   </div>
@@ -1415,8 +1426,14 @@
 </div>
 
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+  <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Đóng">✕</button>
   <div class="lightbox-stage" id="lightboxStage">
     <img id="lightboxImg" src="" alt="Phóng to">
+  </div>
+  <div class="lightbox-toolbar">
+    <button type="button" class="lightbox-tool-btn" onclick="stepLightboxZoom(-0.35)" aria-label="Thu nhỏ">−</button>
+    <span class="lightbox-zoom-label" id="lightboxZoomLabel" onclick="resetLightboxZoom()">100%</span>
+    <button type="button" class="lightbox-tool-btn" onclick="stepLightboxZoom(0.35)" aria-label="Phóng to">+</button>
   </div>
 </div>
 
@@ -1430,18 +1447,18 @@
 
 <div class="editor-bar" id="editorBar">
   <div class="edit-only-tools" id="editOnlyTools">
-  <button type="button" class="ed-btn" style="background: #9f1239; border: 1px solid rgba(255,255,255,0.4);" onclick="toggleIntroCurtain()">🚪 Hiện Lại Bìa Thiệp</button>
-  <div class="font-size-tools" id="fontSizeTools" style="display:flex;align-items:center;gap:6px;padding:7px 9px;background:#fff9fb;border:1px solid #e8cbd3;border-radius:12px;color:#8b151b;font-size:11px;">
-    <label for="fontSizeRange" style="white-space:nowrap;font-weight:700;">Cỡ chữ</label>
-    <input id="fontSizeRange" type="range" min="8" max="72" step="1" value="16" style="width:105px;cursor:pointer;">
-    <span id="fontSizeValue" style="min-width:34px;text-align:right;font-weight:700;">16px</span>
+    <button type="button" class="ed-btn" style="background: #9f1239; border: 1px solid rgba(255,255,255,0.4);" onclick="toggleIntroCurtain()">🚪 Hiện Lại Bìa Thiệp</button>
+    <div class="font-size-tools" id="fontSizeTools" style="display:flex;align-items:center;gap:6px;padding:7px 9px;background:#fff9fb;border:1px solid #e8cbd3;border-radius:12px;color:#8b151b;font-size:11px;">
+      <label for="fontSizeRange" style="white-space:nowrap;font-weight:700;">Cỡ chữ</label>
+      <input id="fontSizeRange" type="range" min="8" max="72" step="1" value="16" style="width:105px;cursor:pointer;">
+      <span id="fontSizeValue" style="min-width:34px;text-align:right;font-weight:700;">16px</span>
+    </div>
+    <button type="button" class="ed-btn ed-date" onclick="openDatePickerModal()">📅 Chọn Ngày / Tháng / Năm</button>
+    <button type="button" class="ed-btn ed-music" onclick="openMusicModal()">🎵 Đổi Nhạc Nền</button>
+    <button type="button" class="ed-btn ed-sub" onclick="openMotionModal()">✨ Hiệu Ứng Chuyển Động</button>
+    <button type="button" class="ed-btn ed-clear" onclick="clearLocalWishesOnly()">🗑️ Xoá Bộ Nhớ Tạm</button>
+    <button type="button" class="ed-btn ed-download" onclick="downloadCleanHTML()">📥 Tải File Dự Phòng</button>
   </div>
-  <button type="button" class="ed-btn ed-date" onclick="openDatePickerModal()">📅 Chọn Ngày / Tháng / Năm</button>
-  <button type="button" class="ed-btn ed-music" onclick="openMusicModal()">🎵 Đổi Nhạc Nền</button>
-  <button type="button" class="ed-btn ed-sub" onclick="openMotionModal()">✨ Hiệu Ứng Chuyển Động</button>
-  <button type="button" class="ed-btn ed-clear" onclick="clearLocalWishesOnly()">🗑️ Xoá Bộ Nhớ Tạm</button>
-  <button type="button" class="ed-btn ed-download" onclick="downloadCleanHTML()">📥 Tải File Dự Phòng</button>
-</div>
   <button type="button" class="ed-btn ed-rsvp" onclick="openRsvpListModal()">📊 Biểu Đồ Tham Dự</button>
   <button type="button" class="ed-btn ed-links" onclick="openLinkModal()">🔗 Tạo Link Hàng Loạt</button>
   <button type="button" class="ed-btn ed-toggle" id="toggleEditBtn" onclick="toggleEditMode()">✏️ Bật Sửa Trực Tiếp</button>
@@ -1464,7 +1481,6 @@
   const CONFIG_STORAGE_KEY = 'wedding_duong_thuy_2027_config_v1';
   const tiktokLayer = document.getElementById('tiktokCommentLayer');
 
-  /* CHỈ LƯU DANH SÁCH LỜI CHÚC THỰC SỰ CÓ TRÊN SHEET TRONG BỘ NHỚ PHIÊN HIỆN TẠI */
   let sheetWishes = [];
   let wishQueueIndex = 0;
   let lastSeenSignature = '';
@@ -1505,50 +1521,40 @@
     renderRsvpChartAndList([]);
     showMusicToast('Đã làm sạch danh sách hiển thị');
   }
-  
-async function clearAllWishesPermanently() {
-  if (isGuestLink) return;
 
-  const confirmDelete = window.confirm(
-    'CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ lời chúc và xác nhận tham dự trong Google Sheets không? Dữ liệu đã xóa không thể khôi phục.'
-  );
+  async function clearAllWishesPermanently() {
+    if (isGuestLink) return;
 
-  if (!confirmDelete) return;
+    const confirmDelete = window.confirm(
+      'CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ lời chúc và xác nhận tham dự trong Google Sheets không? Dữ liệu đã xóa không thể khôi phục.'
+    );
+    if (!confirmDelete) return;
 
-  const pin = window.prompt('Nhập mã PIN quản trị để xác nhận xóa:');
+    const pin = window.prompt('Nhập mã PIN quản trị để xác nhận xóa:');
+    if (pin === null || !pin.trim()) return;
 
-  if (pin === null || !pin.trim()) return;
+    try {
+      await fetch(scriptURL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          type: 'clearWishes',
+          pin: pin.trim()
+        })
+      });
 
-  try {
-    await fetch(scriptURL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      },
-      body: JSON.stringify({
-        type: 'clearWishes',
-        pin: pin.trim()
-      })
-    });
-
-    sheetWishes = [];
-    lastSeenSignature = '';
-    wishQueueIndex = 0;
-
-    if (tiktokLayer) tiktokLayer.innerHTML = '';
-
-    renderRsvpChartAndList([]);
-
-    showMusicToast('Đã gửi yêu cầu xóa. Hãy kiểm tra Google Sheets để xác nhận.');
-
-    setTimeout(() => syncWishesFromServer(false), 2000);
-
-  } catch (error) {
-    showMusicToast('Lỗi kết nối, chưa gửi được yêu cầu xóa.');
+      sheetWishes = [];
+      lastSeenSignature = '';
+      wishQueueIndex = 0;
+      if (tiktokLayer) tiktokLayer.innerHTML = '';
+      renderRsvpChartAndList([]);
+      showMusicToast('Đã gửi yêu cầu xóa. Hãy kiểm tra Google Sheets để xác nhận.');
+      setTimeout(() => syncWishesFromServer(false), 2000);
+    } catch (_) {
+      showMusicToast('Lỗi kết nối, chưa gửi được yêu cầu xóa.');
+    }
   }
-}
-
 
   function collectLiveConfigPayload() {
     const texts = {};
@@ -1567,18 +1573,18 @@ async function clearAllWishesPermanently() {
     });
 
     const images = {};
-document.querySelectorAll('[data-cfg-img]').forEach(img => {
-  const key = img.getAttribute('data-cfg-img');
-  if (key) {
-    images[key] = img.getAttribute('src') || '';
-  }
-});
+    document.querySelectorAll('[data-cfg-img]').forEach(img => {
+      const key = img.getAttribute('data-cfg-img');
+      if (key) {
+        images[key] = img.getAttribute('src') || '';
+      }
+    });
 
-const albumImages = Array.from(
-  document.querySelectorAll('#perspectiveAlbumTrack .square-slide-item img')
-)
-.map(img => img.getAttribute('src') || '')
-.filter(Boolean);
+    const albumImages = Array.from(
+      document.querySelectorAll('#perspectiveAlbumTrack .square-slide-item img')
+    )
+      .map(img => img.getAttribute('src') || '')
+      .filter(Boolean);
 
     const maps = {};
     document.querySelectorAll('[data-cfg-map]').forEach(link => {
@@ -1604,6 +1610,7 @@ const albumImages = Array.from(
 
     return {
       updatedAt: Date.now(),
+      musicCleared,
       texts,
       fontSizes,
       images,
@@ -1645,8 +1652,6 @@ const albumImages = Array.from(
       });
     }
 
-    // URL trong HTML da duoc dong goi la nguon chinh. Neu chua dong goi,
-    // chi cau hinh moi nhat tu may chu moi duoc phep cap nhat anh (khong dung cache cu).
     const htmlImagesFixed = document.body.getAttribute('data-html-images-fixed') === 'true';
     if (applyImages && !htmlImagesFixed && cfg.images && typeof cfg.images === 'object') {
       Object.entries(cfg.images).forEach(([key, srcVal]) => {
@@ -1664,7 +1669,7 @@ const albumImages = Array.from(
         const wrap = document.createElement('div');
         wrap.className = idx === 0 ? 'square-slide-item is-focus' : 'square-slide-item';
         const img = document.createElement('img');
-        img.className = 'editable-img';
+        img.className = 'editable-img zoomable-photo';
         img.src = srcVal;
         img.alt = `Ảnh vuông ${idx + 1}`;
         bindEditableImage(img);
@@ -1702,7 +1707,9 @@ const albumImages = Array.from(
       rebuildCalendarGrid();
     }
 
-    if (typeof cfg.audioSrc === 'string' && !musicCleared) {
+    if (cfg.musicCleared === true) {
+      musicCleared = true;
+    } else if (typeof cfg.audioSrc === 'string' && !musicCleared) {
       const currentAttr = (music.getAttribute('src') || '').trim();
       if (cfg.audioSrc && currentAttr !== cfg.audioSrc) {
         music.src = cfg.audioSrc;
@@ -1721,16 +1728,12 @@ const albumImages = Array.from(
     try {
       const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
       if (raw) {
-        // Chi dung cache cho noi dung/bo cuc; tuyet doi khong hien anh tu cache cu.
         applyLiveConfigPayload(JSON.parse(raw), { applyImages: false });
       }
     } catch (_) {}
   }
 
   function buildGitHubHTMLSnapshot(payload) {
-    // Tao ban HTML tinh: dua hai anh tren phong bi vao thang index.html.
-    // Nguoi xem tren may moi se co anh ngay tu lan tai HTML dau tien,
-    // khong phai doi Apps Script tra cau hinh moi hien anh.
     const snapshot = document.documentElement.cloneNode(true);
     snapshot.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
     snapshot.querySelector('body')?.classList.remove('editing-mode');
@@ -1745,8 +1748,6 @@ const albumImages = Array.from(
       img.setAttribute('decoding', 'async');
     });
 
-    // Dong goi URL hien tai cua tat ca anh vao HTML de may khach tai truc tiep.
-    // Dong bo src tu DOM dang hien thi sang ban snapshot truoc khi gui len backend.
     const liveImages = Array.from(document.querySelectorAll('img'));
     const snapshotImages = Array.from(snapshot.querySelectorAll('img'));
     snapshotImages.forEach((img, index) => {
@@ -1786,7 +1787,6 @@ const albumImages = Array.from(
       return;
     }
 
-    // PIN is requested at save time and is never stored in the public HTML.
     const adminPin = window.prompt('Nhập mã PIN quản trị để lưu thay đổi thiệp:');
     if (adminPin === null || !adminPin.trim()) {
       showMusicToast('Đã hủy thao tác lưu');
@@ -1870,7 +1870,6 @@ const albumImages = Array.from(
     return Boolean(scriptURL && scriptURL.trim() !== '' && scriptURL.trim() !== 'DAN_LINK_GOOGLE_APPS_SCRIPT_VAO_DAY');
   }
 
-  /* CHỈ HIỂN THỊ LỜI CHÚC KHI ĐÃ CÓ TRÊN SHEET */
   async function syncWishesFromServer(showNotice = false) {
     if (!hasSharedBackend()) {
       document.body.setAttribute('data-images-ready', 'true');
@@ -1894,7 +1893,6 @@ const albumImages = Array.from(
       if (data && data.config && !editing) {
         applyLiveConfigPayload(data.config, { applyImages: true });
       }
-      // Den day, anh da duoc cap nhat tu cau hinh moi nhat (hoac giu nguyen URL trong HTML neu da dong goi).
       document.body.setAttribute('data-images-ready', 'true');
 
       const rawRows = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
@@ -2145,7 +2143,6 @@ const albumImages = Array.from(
     musicToggleBtn.title = isActuallyPlaying ? 'Nhấn để tắt nhạc' : 'Nhấn để bật nhạc';
   }
 
-
   const LOCKED_AUDIO_URL = 'https://hp-wedding.github.io/thiep-cuoi/nhac-cuoi.mp3';
   let musicUnlocked = false;
   let musicRetryTimer = null;
@@ -2182,6 +2179,7 @@ const albumImages = Array.from(
         const cfg = JSON.parse(raw);
         if (cfg && typeof cfg === 'object') {
           cfg.audioSrc = '';
+          cfg.musicCleared = true;
           localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(cfg));
         }
       }
@@ -2198,6 +2196,7 @@ const albumImages = Array.from(
 
   async function tryStartBgMusic(fromGesture = false) {
     ensureMusicSource();
+    if (!hasAudioSource()) return false;
     try {
       if (music.readyState === 0) music.load();
       const p = music.play();
@@ -2654,22 +2653,18 @@ const albumImages = Array.from(
   if (albumTrack) {
     albumTrack.addEventListener('scroll', updateSquarePerspective, { passive: true });
   }
- document.addEventListener('DOMContentLoaded', () => {
-  // Áp dụng cấu hình đã lưu ngay khi HTML được tải
-  loadCachedConfigFromStorage();
 
-  petalsEnabled = (document.body.getAttribute('data-petals') || 'on') !== 'off';
-
-  updatePetalToggleUI();
-  updateMusicToggleUI();
-  rebuildCalendarGrid();
-  updateSquarePerspective();
-  revealVisibleElements();
-  syncSavedControls();
-
-  // Đồng bộ ảnh và cấu hình mới nhất từ máy chủ
-  syncWishesFromServer(false);
-});
+  document.addEventListener('DOMContentLoaded', () => {
+    loadCachedConfigFromStorage();
+    petalsEnabled = (document.body.getAttribute('data-petals') || 'on') !== 'off';
+    updatePetalToggleUI();
+    updateMusicToggleUI();
+    rebuildCalendarGrid();
+    updateSquarePerspective();
+    revealVisibleElements();
+    syncSavedControls();
+    syncWishesFromServer(false);
+  });
 
   if (isGuestLink) {
     const cleanName = guestParam.trim();
@@ -2689,7 +2684,6 @@ const albumImages = Array.from(
     if (speedSel) speedSel.value = currentSpeed.trim();
   }
 
-  /* QUẢN LÝ ĐỔI NHẠC NỀN (CHỈ CHỌN TỆP TỪ MÁY) */
   function openMusicModal() {
     if (isGuestLink) return;
     document.getElementById('musicModal').style.display = 'flex';
@@ -2903,11 +2897,23 @@ const albumImages = Array.from(
     });
   }
 
+  function isZoomExcludedImage(img) {
+    if (!img) return true;
+    if (img.id === 'lightboxImg') return true;
+    if (img.closest('#introCurtain')) return true;
+    if (img.getAttribute('data-cfg-img') === 'thankyou_bg') return true;
+    return false;
+  }
+
   function bindEditableImage(img) {
     if (img.dataset.linkEditorBound === 'true') return;
     img.dataset.linkEditorBound = 'true';
-    img.addEventListener('click', function() {
+    if (!isZoomExcludedImage(img)) {
+      img.classList.add('zoomable-photo');
+    }
+    img.addEventListener('click', function(e) {
       if (!isGuestLink && editing) {
+        e.stopPropagation();
         const currentSrc = this.getAttribute('src') || this.src || '';
         const nextSrc = window.prompt(
           'Dán link ảnh trực tiếp mới vào đây (https://...):',
@@ -2926,13 +2932,18 @@ const albumImages = Array.from(
         this.setAttribute('src', cleanSrc);
         this.removeAttribute('srcset');
         showMusicToast('Đã thay ảnh xem trước. Nhấn Lưu Trực Tiếp Lên Web để cập nhật HTML.');
-      } else {
-        if (!this.getAttribute('src')) return;
-        document.getElementById('lightboxImg').src = this.getAttribute('src');
-        document.getElementById('lightbox').style.display = 'flex';
+        return;
       }
+
+      if (isZoomExcludedImage(this)) return;
+      const src = this.getAttribute('src') || this.src || '';
+      if (!src) return;
+      e.stopPropagation();
+      openLightbox(src, this.alt);
     });
   }
+
+  document.querySelectorAll('img').forEach(bindEditableImage);
 
   const monthTitleEl = document.getElementById('calendarMonthTitle');
   if (monthTitleEl) {
@@ -3004,36 +3015,29 @@ const albumImages = Array.from(
   }
 
   function triggerAddAlbumPhotos() {
-    return; // Ảnh album được cố định bằng URL trong HTML.
+    if (isGuestLink || !multiAlbumPicker) return;
+    multiAlbumPicker.click();
   }
 
   multiAlbumPicker.addEventListener('change', async function(e) {
-    return; // Không cho thêm/thay ảnh album từ giao diện.
     if (isGuestLink) return;
-
     const files = Array.from(e.target.files || []);
-
     for (const file of files) {
       const compressed = await compressImageFile(file, 720, 0.78);
-
       const wrap = document.createElement('div');
       wrap.className = 'square-slide-item';
-
       const img = document.createElement('img');
       img.className = 'editable-img';
       img.setAttribute('src', compressed);
       img.alt = 'Ảnh album vuông';
-
       bindEditableImage(img);
       wrap.appendChild(img);
       if (albumTrack) albumTrack.appendChild(wrap);
     }
-
     updateSquarePerspective();
     this.value = '';
+    showMusicToast(`Đã thêm ${files.length} ảnh vào album`);
   });
-
-  // Ảnh được cố định trong HTML: không gắn sự kiện sửa ảnh.
 
   document.querySelectorAll('.map-edit-link').forEach(link => {
     link.addEventListener('click', function(e) {
@@ -3065,19 +3069,15 @@ const albumImages = Array.from(
 
   imgPicker.addEventListener('change', async function(e) {
     if (isGuestLink) return;
-
     const f = e.target.files[0];
     if (!f || !activeImg) return;
-
     const compressed = await compressImageFile(f, 960, 0.8);
-
     activeImg.setAttribute('src', compressed);
-
     this.value = '';
     activeImg = null;
   });
 
-/* ===== XEM ẢNH & ZOOM (CHỈ ÁP DỤNG NGOÀI PHONG BÌ & TRANG CẢM ƠN) ===== */
+  /* ===== XEM ẢNH & ZOOM ===== */
   const lbEl = document.getElementById('lightbox');
   const lbStage = document.getElementById('lightboxStage');
   const lbImg = document.getElementById('lightboxImg');
@@ -3130,14 +3130,12 @@ const albumImages = Array.from(
   }
 
   if (lbStage && lbImg) {
-    // Nhấn vào nền tối hoặc chạm nhẹ vào ảnh (khi không phóng to) để đóng
     lbStage.addEventListener('click', (e) => {
       if (e.target === lbStage || (e.target === lbImg && lbScale <= 1.05)) {
         closeLightbox();
       }
     });
 
-    // Nhấn đúp để zoom nhanh 2.2x / đặt lại 1x
     lbImg.addEventListener('dblclick', (e) => {
       e.preventDefault();
       if (lbScale > 1.05) {
@@ -3148,14 +3146,12 @@ const albumImages = Array.from(
       }
     });
 
-    // Lăn chuột để zoom
     lbStage.addEventListener('wheel', (e) => {
       e.preventDefault();
       const delta = e.deltaY < 0 ? 0.25 : -0.25;
       stepLightboxZoom(delta);
     }, { passive: false });
 
-    // Kéo ảnh khi đã phóng to (chuột)
     lbStage.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') return;
       if (lbScale <= 1) return;
@@ -3176,7 +3172,6 @@ const albumImages = Array.from(
       lbStage.classList.remove('is-dragging');
     });
 
-    // Hỗ trợ chụm/mở 2 ngón tay (pinch-to-zoom) và kéo trên điện thoại
     function getTouchDist(t1, t2) {
       return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
     }
@@ -3218,25 +3213,6 @@ const albumImages = Array.from(
     if (e.key === 'Escape' && lbEl && lbEl.style.display === 'flex') closeLightbox();
   });
 
-  function isZoomExcludedImage(img) {
-    if (!img) return true;
-    if (img.id === 'lightboxImg') return true;
-    if (img.closest('#introCurtain')) return true; // 2 ảnh ngoài phong bì
-    if (img.getAttribute('data-cfg-img') === 'thankyou_bg') return true; // ảnh trang cảm ơn
-    return false;
-  }
-
-  document.querySelectorAll('img').forEach(img => {
-    if (isZoomExcludedImage(img)) return;
-    img.classList.add('zoomable-photo');
-    img.addEventListener('click', (e) => {
-      if (!isGuestLink && editing) return;
-      const src = img.getAttribute('src') || img.src || '';
-      if (!src) return;
-      e.stopPropagation();
-      openLightbox(src, img.alt);
-    });
-  });
   function downloadCleanHTML() {
     if (isGuestLink) return;
     if (editing) toggleEditMode();
